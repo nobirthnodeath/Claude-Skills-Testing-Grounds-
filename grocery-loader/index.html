@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grocery Loader</title>
+<style>
+  :root {
+    --bg: #f6f3ec; --ink: #1f2a24; --muted: #6b756f;
+    --chip: #ffffff; --chip-border: #e2ddd2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141a17; --ink: #eef2ef; --muted: #9aa59f; --chip: #1e2621; --chip-border: #2c3630; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 8px; padding: 16px; }
+  #stage { width: min(420px, 100%); aspect-ratio: 1 / 1; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .caption { margin: 0; font-size: 16px; font-weight: 500; height: 24px; transition: opacity .2s; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 24px; }
+  nav button { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--chip-border); background: var(--chip); color: var(--ink); }
+  nav button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .note { margin: 4px 0 0; font-size: 13px; color: var(--muted); max-width: 400px; text-align: center; min-height: 36px; }
+</style>
+</head>
+<body>
+<main>
+  <div id="stage" aria-hidden="true"></div>
+  <p class="caption" id="caption" role="status">Loading…</p>
+  <nav id="modes" aria-label="Transition style"></nav>
+  <p class="note" id="note"></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
+
+/* ---------- Scene ---------- */
+const stageEl = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+stageEl.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+camera.position.set(0, 1.6, 6.4);
+camera.lookAt(0, -0.15, 0);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xd8cfc0, 1.6));
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.2); keyLight.position.set(3, 5, 4); scene.add(keyLight);
+const rimLight = new THREE.DirectionalLight(0xffffff, 0.8); rimLight.position.set(-4, 2, -3); scene.add(rimLight);
+
+function resize() {
+  const w = stageEl.clientWidth, h = stageEl.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stageEl); resize();
+
+const FLOOR = -0.9;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, transparent: true, ...o });
+const mesh = (geo, m, pos, rot, scl) => {
+  const x = new THREE.Mesh(geo, m);
+  if (pos) x.position.copy(pos); if (rot) x.rotation.set(...rot); if (scl) x.scale.set(...scl);
+  return x;
+};
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/* ---------- Food models (built from primitives) ---------- */
+function apple() {
+  const g = new THREE.Group();
+  const geo = new THREE.SphereGeometry(0.8, 48, 32), p = geo.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const r = Math.hypot(v.x, v.z) / 0.8;
+    if (v.y > 0) v.y -= 0.28 * Math.exp(-r * r / 0.06); else v.y += 0.14 * Math.exp(-r * r / 0.05);
+    const w = 1 + 0.07 * (v.y / 0.8); v.x *= w; v.z *= w; v.y *= 0.9;
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  geo.computeVertexNormals();
+  g.add(mesh(geo, mat(0xd8322f, { roughness: 0.35 })));
+  g.add(mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.4, 8), mat(0x6b4423), V(0.02, 0.6, 0), [0, 0, -0.2]));
+  g.add(mesh(new THREE.SphereGeometry(0.2, 16, 12), mat(0x4caf50), V(0.2, 0.66, 0), [0.3, 0, 0.5], [1, 0.15, 0.45]));
+  return g;
+}
+
+function banana() {
+  const g = new THREE.Group();
+  const curve = new THREE.CatmullRomCurve3([V(-1, 0.45, 0), V(-0.55, -0.1, 0), V(0.1, -0.32, 0), V(0.7, -0.12, 0), V(1.05, 0.35, 0)]);
+  const T = 80, R = 7, geo = new THREE.TubeGeometry(curve, T, 0.24, R, false);
+  const p = geo.attributes.position, v = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    const t = Math.floor(i / (R + 1)) / T;
+    curve.getPointAt(t, c);
+    v.fromBufferAttribute(p, i).sub(c).multiplyScalar(Math.max(0.12, Math.pow(Math.sin(Math.PI * t), 0.55))).add(c);
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  geo.computeVertexNormals();
+  g.add(mesh(geo, mat(0xf2c832, { roughness: 0.5 })));
+  g.add(mesh(new THREE.SphereGeometry(0.045, 8, 8), mat(0x3b2a14), curve.getPointAt(0)));
+  const tan = curve.getTangentAt(1), stem = mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.25, 8), mat(0x7a6a2a));
+  stem.quaternion.setFromUnitVectors(V(0, 1, 0), tan);
+  stem.position.copy(curve.getPointAt(1)).addScaledVector(tan, 0.1);
+  g.add(stem);
+  return g;
+}
+
+function carrot() {
+  const g = new THREE.Group(), orange = mat(0xf07a24), groove = mat(0xd4611a), green = mat(0x3f9b3a);
+  g.add(mesh(new THREE.ConeGeometry(0.34, 1.6, 28, 6), orange, null, [Math.PI, 0, 0]));
+  for (const y of [0.35, -0.05, -0.4]) {
+    g.add(mesh(new THREE.TorusGeometry(0.34 * (y + 0.8) / 1.6, 0.012, 6, 32), groove, V(0, y, 0), [Math.PI / 2, 0, 0]));
+  }
+  for (let k = 0; k < 5; k++) {
+    const s = new THREE.Group(); s.position.y = 0.78; s.rotation.set((k % 2 ? 0.2 : -0.2), 0, (k - 2) * 0.28);
+    s.add(mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.55, 6), green, V(0, 0.27, 0)));
+    s.add(mesh(new THREE.ConeGeometry(0.09, 0.32, 6), green, V(0, 0.6, 0)));
+    g.add(s);
+  }
+  g.rotation.z = -0.5;
+  return g;
+}
+
+function egg() {
+  const pts = [];
+  for (let i = 0; i <= 32; i++) {
+    const t = i / 32, y = -Math.cos(Math.PI * t) * 0.72;
+    pts.push(new THREE.Vector2(Math.max(0.0001, Math.sin(Math.PI * t) * 0.52 * (1 - 0.16 * y / 0.72)), y));
+  }
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.LatheGeometry(pts, 48), mat(0xf1dcc0, { roughness: 0.45 })));
+  return g;
+}
+
+function milk() {
+  const g = new THREE.Group(), W = 0.8, H = 1.15, white = mat(0xf7f7f2, { roughness: 0.4 });
+  g.add(mesh(new THREE.BoxGeometry(W, H, W), white));
+  g.add(mesh(new THREE.BoxGeometry(W + 0.02, 0.42, W + 0.02), mat(0x2f7bd9), V(0, -0.05, 0)));
+  g.add(mesh(new THREE.CircleGeometry(0.12, 24), white, V(0, -0.05, W / 2 + 0.012)));
+  const roof = new THREE.Shape(); roof.moveTo(-W / 2, 0); roof.lineTo(W / 2, 0); roof.lineTo(0, 0.36); roof.closePath();
+  const rg = new THREE.ExtrudeGeometry(roof, { depth: W, bevelEnabled: false }); rg.translate(0, 0, -W / 2);
+  g.add(mesh(rg, white, V(0, H / 2, 0)));
+  g.add(mesh(new THREE.BoxGeometry(0.05, 0.14, W), white, V(0, H / 2 + 0.38, 0)));
+  return g;
+}
+
+function bread() {
+  const g = new THREE.Group(), geo = new RoundedBoxGeometry(1.5, 0.75, 0.9, 5, 0.18);
+  const p = geo.attributes.position, v = new THREE.Vector3(), cols = [];
+  const crumb = new THREE.Color(0xe9c48a), crust = new THREE.Color(0xb5692c), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    if (v.y > 0) v.y += 0.28 * Math.max(0, 1 - (v.z / 0.45) ** 2) * (v.y / 0.375);
+    p.setXYZ(i, v.x, v.y, v.z);
+    c.lerpColors(crumb, crust, THREE.MathUtils.clamp((v.y + 0.1) / 0.6, 0, 1)); cols.push(c.r, c.g, c.b);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  geo.computeVertexNormals();
+  g.add(mesh(geo, mat(0xffffff, { vertexColors: true, roughness: 0.75 })));
+  const score = mat(0x8a4a1c);
+  for (const x of [-0.42, 0, 0.42]) g.add(mesh(new THREE.BoxGeometry(0.07, 0.05, 0.38), score, V(x, 0.63, 0), [0, 0.6, 0]));
+  return g;
+}
+
+function cheese() {
+  const g = new THREE.Group(), s = new THREE.Shape();
+  s.moveTo(-0.95, 0); s.lineTo(0.75, -0.6); s.lineTo(0.75, 0.6); s.closePath();
+  const geo = new THREE.ExtrudeGeometry(s, { depth: 0.6, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 3 });
+  geo.center(); geo.rotateX(-Math.PI / 2);
+  g.add(mesh(geo, mat(0xf7c948, { roughness: 0.6 })));
+  const hole = mat(0xd9a21e), sph = new THREE.SphereGeometry(1, 16, 12);
+  for (const [x, z, r] of [[0.25, 0.15, 0.12], [-0.2, -0.05, 0.08], [0.5, -0.3, 0.1]]) g.add(mesh(sph, hole, V(x, 0.34, z), null, [r, r * 0.25, r]));
+  for (const [y, z, r] of [[0.05, 0.25, 0.1], [-0.12, -0.25, 0.08]]) g.add(mesh(sph, hole, V(0.8, y, z), null, [r * 0.25, r, r]));
+  g.rotation.y = 0.5;
+  return g;
+}
+
+const DEFS = [
+  { build: apple, cap: 'Picking apples…' },
+  { build: banana, cap: 'Grabbing bananas…' },
+  { build: carrot, cap: 'Pulling carrots…' },
+  { build: egg, cap: 'Checking the eggs…' },
+  { build: milk, cap: 'Chilling the milk…' },
+  { build: bread, cap: 'Bagging the bread…' },
+  { build: cheese, cap: 'Choosing cheese…' },
+];
+
+/* ---------- Food wrapper: pivot (animated) > spin (idle) > inner (normalized) ---------- */
+const shadowTex = canvasTex(128, 128, (x, w) => {
+  const gr = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+  gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, w, w);
+});
+const shadowGeo = new THREE.PlaneGeometry(1, 1);
+
+function makeFood(def) {
+  const inner = def.build();
+  const box = new THREE.Box3().setFromObject(inner);
+  const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const k = 1.7 / Math.max(size.x, size.y, size.z);
+  const wrap = new THREE.Group(); wrap.add(inner);
+  wrap.scale.setScalar(k); wrap.position.copy(c).multiplyScalar(-k);
+  const spin = new THREE.Group(); spin.add(wrap);
+  const pivot = new THREE.Group(); pivot.add(spin);
+  const mats = new Set(); inner.traverse(o => o.isMesh && mats.add(o.material));
+  const shadow = new THREE.Mesh(shadowGeo, new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
+  pivot.userData = { def, spin, mats: [...mats], shadow, halfH: size.y * k / 2, foot: Math.max(size.x, size.z) * k, opacity: 1, b: 0 };
+  return pivot;
+}
+
+/* Sample surface points for the particle morph (pivot space, bottom at y = 0) */
+const NPTS = 4500;
+function sampleFood(pivot) {
+  pivot.updateMatrixWorld(true);
+  const meshes = []; pivot.traverse(o => o.isMesh && meshes.push(o));
+  const area = m => {
+    const g = m.geometry, pos = g.attributes.position, ix = g.index, n = ix ? ix.count : pos.count;
+    const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(); let a = 0;
+    for (let i = 0; i < n; i += 3) {
+      const get = j => ix ? ix.getX(j) : j;
+      A.fromBufferAttribute(pos, get(i)).applyMatrix4(m.matrixWorld);
+      B.fromBufferAttribute(pos, get(i + 1)).applyMatrix4(m.matrixWorld);
+      C.fromBufferAttribute(pos, get(i + 2)).applyMatrix4(m.matrixWorld);
+      a += B.sub(A).cross(C.sub(A)).length() / 2;
+    }
+    return a;
+  };
+  const areas = meshes.map(area), total = areas.reduce((s, a) => s + a, 0);
+  const pts = [], v = new THREE.Vector3(), n = new THREE.Vector3(), col = new THREE.Color();
+  meshes.forEach((m, mi) => {
+    const count = mi === meshes.length - 1 ? NPTS - pts.length : Math.round(NPTS * areas[mi] / total);
+    const s = new MeshSurfaceSampler(m).build(), hasCol = !!m.geometry.attributes.color;
+    for (let i = 0; i < count; i++) {
+      col.setRGB(1, 1, 1); s.sample(v, n, col);
+      if (!hasCol) col.copy(m.material.color);
+      v.applyMatrix4(m.matrixWorld);
+      pts.push([v.x, v.y + pivot.userData.halfH, v.z, col.r, col.g, col.b]);
+    }
+  });
+  pts.sort((a, b) => a[1] - b[1]);
+  const pos = new Float32Array(NPTS * 3), cl = new Float32Array(NPTS * 3);
+  pts.forEach((p, i) => { pos.set(p.slice(0, 3), i * 3); cl.set(p.slice(3), i * 3); });
+  return { pos, col: cl };
+}
+
+const foods = DEFS.map(makeFood), N = foods.length;
+const samples = foods.map(sampleFood);
+foods.forEach(p => scene.add(p));
+
+/* ---------- Mode props ---------- */
+// Particles
+const dotTex = canvasTex(64, 64, (x, w) => { x.fillStyle = '#fff'; x.beginPath(); x.arc(w / 2, w / 2, w / 2 - 2, 0, Math.PI * 2); x.fill(); });
+const pGeo = new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NPTS * 3), 3));
+pGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(NPTS * 3), 3));
+const pMat = new THREE.PointsMaterial({ size: 0.06, vertexColors: true, map: dotTex, transparent: true, alphaTest: 0.4, depthWrite: false });
+const points = new THREE.Points(pGeo, pMat); points.frustumCulled = false; scene.add(points);
+const scatter = new Float32Array(NPTS * 3);
+for (let i = 0; i < NPTS; i++) {
+  const d = new THREE.Vector3().randomDirection().multiplyScalar(0.4 + Math.random() * 0.7);
+  scatter.set([d.x, d.y + 0.3, d.z], i * 3);
+}
+const easeIO = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function writeMorph(a, b, p) {
+  const P = pGeo.attributes.position.array, C = pGeo.attributes.color.array;
+  for (let i = 0; i < NPTS; i++) {
+    const e = easeIO(THREE.MathUtils.clamp((p - (i / NPTS) * 0.4) / 0.6, 0, 1)), s = Math.sin(Math.PI * e);
+    for (let j = 0; j < 3; j++) {
+      const k = i * 3 + j;
+      P[k] = a.pos[k] + (b.pos[k] - a.pos[k]) * e + scatter[k] * s;
+      C[k] = a.col[k] + (b.col[k] - a.col[k]) * e;
+    }
+  }
+  pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
+}
+
+// Carousel ring
+const ring = new THREE.Group(), RING_R = 2.1; ring.position.z = -RING_R; scene.add(ring);
+
+// Checkout belt + scanner
+const beltTex = canvasTex(64, 16, (x, w, h) => {
+  x.fillStyle = '#2e3431'; x.fillRect(0, 0, w, h); x.fillStyle = '#3d4541'; x.fillRect(0, 0, w * 0.35, h);
+});
+beltTex.wrapS = THREE.RepeatWrapping; beltTex.repeat.set(14, 1);
+const belt = mesh(new THREE.BoxGeometry(14, 0.14, 1.7), new THREE.MeshStandardMaterial({ map: beltTex, roughness: 0.8 }), V(0, FLOOR - 0.07, 0));
+scene.add(belt);
+const laser = new THREE.Group();
+for (const [w, o] of [[0.025, 0.95], [0.16, 0.22]]) {
+  const m = mesh(new THREE.PlaneGeometry(w, 2.1), new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: o, depthTest: false }));
+  m.renderOrder = 10; laser.add(m);
+}
+laser.position.set(0, FLOOR + 1.05, 0.3); scene.add(laser);
+
+/* ---------- Animation helpers ---------- */
+let runId = 0, mode = null, idx = 0, spinSpeed = 0.8, bob = 0;
+const live = new Set();
+function tween(params) {
+  const a = anime({ easing: 'easeOutCubic', ...params }); live.add(a);
+  return a.finished.then(() => live.delete(a));
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const capEl = document.getElementById('caption');
+function caption(p) {
+  capEl.style.opacity = 0;
+  setTimeout(() => { capEl.textContent = p.userData.def.cap; capEl.style.opacity = 1; }, 180);
+}
+const nextIdx = () => (idx = (idx + 1) % N);
+
+function resetAll() {
+  live.forEach(a => a.pause()); live.clear();
+  for (const p of foods) {
+    scene.add(p); p.visible = false;
+    p.position.set(0, 0, 0); p.rotation.set(0, 0, 0); p.scale.set(1, 1, 1);
+    const u = p.userData; u.opacity = 1; u.b = 0; u.spin.rotation.set(0, 0, 0); u.spin.position.set(0, 0, 0);
+  }
+  points.visible = false; belt.visible = false; laser.visible = false; ring.rotation.set(0, 0, 0);
+}
+
+/* ---------- Transition modes ---------- */
+const modes = {
+  pop: {
+    label: 'Pop',
+    note: 'Out with a shrink and spin, in with an elastic pop. Simple, snappy, cheap to render.',
+    setup() { spinSpeed = 0.8; bob = 0.06; },
+    async run(id) {
+      let a = foods[idx];
+      a.visible = true; a.userData.b = 0.15; a.scale.set(0, 0, 0); caption(a);
+      await tween({ targets: a.scale, x: 1, y: 1, z: 1, duration: 900, easing: 'easeOutElastic(1, .6)' });
+      while (id === runId) {
+        await wait(1100); if (id !== runId) return;
+        const b = foods[nextIdx()]; caption(b);
+        tween({ targets: a.scale, x: 0, y: 0, z: 0, duration: 380, easing: 'easeInBack' });
+        tween({ targets: a.rotation, y: a.rotation.y + Math.PI, duration: 380, easing: 'easeInQuad' });
+        await wait(220); if (id !== runId) return;
+        b.visible = true; b.userData.b = 0.15; b.scale.set(0, 0, 0); b.rotation.y = -Math.PI;
+        tween({ targets: b.rotation, y: 0, duration: 900 });
+        await tween({ targets: b.scale, x: 1, y: 1, z: 1, duration: 1000, easing: 'easeOutElastic(1, .55)' });
+        if (id !== runId) return;
+        a.visible = false; a.rotation.y = 0; a = b;
+      }
+    },
+  },
+
+  carousel: {
+    label: 'Carousel',
+    note: 'All items ride a lazy-susan ring. The front item grows; the rest wait their turn.',
+    setup() {
+      spinSpeed = 0.5; bob = 0;
+      foods.forEach((p, i) => {
+        const ang = i / N * Math.PI * 2;
+        ring.add(p); p.visible = true; p.userData.ang = ang;
+        p.position.set(Math.sin(ang) * RING_R, 0, Math.cos(ang) * RING_R);
+      });
+      ring.rotation.y = -idx / N * Math.PI * 2;
+    },
+    tick() {
+      for (const p of foods) {
+        const f = (Math.cos(p.userData.ang + ring.rotation.y) + 1) / 2;
+        p.scale.setScalar(0.35 + 0.65 * f ** 4);
+        p.userData.opacity = 0.15 + 0.85 * f ** 2;
+      }
+    },
+    async run(id) {
+      caption(foods[idx]);
+      while (id === runId) {
+        await wait(1200); if (id !== runId) return;
+        caption(foods[nextIdx()]);
+        await tween({ targets: ring.rotation, y: ring.rotation.y - Math.PI * 2 / N, duration: 850, easing: 'easeInOutBack' });
+      }
+    },
+  },
+
+  drop: {
+    label: 'Drop',
+    note: 'The next item drops in with squash-and-stretch and bumps the old one out of frame.',
+    setup() { spinSpeed = 0.3; bob = 0; },
+    async land(b) {
+      await tween({ targets: b.scale, x: 1.22, y: 0.68, z: 1.22, duration: 110, easing: 'easeOutQuad' });
+      tween({ targets: b.scale, x: 1, y: 1, z: 1, duration: 900, easing: 'easeOutElastic(1, .4)' });
+      await tween({ targets: b.userData, b: [{ value: 0.25, duration: 200, easing: 'easeOutQuad' }, { value: 0, duration: 220, easing: 'easeInQuad' }] });
+    },
+    async run(id) {
+      let a = foods[idx];
+      a.visible = true; a.userData.b = 4; caption(a);
+      await tween({ targets: a.userData, b: 0, duration: 520, easing: 'easeInQuad' }); if (id !== runId) return;
+      await this.land(a);
+      while (id === runId) {
+        await wait(900); if (id !== runId) return;
+        const b = foods[nextIdx()]; caption(b);
+        // Anticipation, then hop out to the left
+        await tween({ targets: a.scale, x: 1.12, y: 0.82, z: 1.12, duration: 140, easing: 'easeOutQuad' }); if (id !== runId) return;
+        tween({ targets: a.scale, x: 1, y: 1, z: 1, duration: 200 });
+        tween({ targets: a.position, x: -3.6, duration: 620, easing: 'linear' });
+        tween({ targets: a.rotation, z: 1.6, duration: 620, easing: 'easeInQuad' });
+        tween({ targets: a.userData, b: [{ value: 1.3, duration: 300, easing: 'easeOutQuad' }, { value: -1.5, duration: 320, easing: 'easeInQuad' }] });
+        await wait(250); if (id !== runId) return;
+        b.visible = true; b.position.x = 0; b.rotation.set(0, 0, 0); b.scale.set(1, 1, 1); b.userData.b = 4;
+        await tween({ targets: b.userData, b: 0, duration: 520, easing: 'easeInQuad' }); if (id !== runId) return;
+        const old = a; a = b;
+        old.visible = false; old.position.x = 0; old.rotation.z = 0;
+        await this.land(b);
+      }
+    },
+  },
+
+  morph: {
+    label: 'Morph',
+    note: 'The item dissolves into ~4,500 colored particles that swirl and re-form as the next item.',
+    setup() { spinSpeed = 0.8; bob = 0.06; },
+    tick(dt, t) { points.rotation.y += dt * spinSpeed; points.position.y = FLOOR + 0.15 + bob * Math.sin(t * 2.2); },
+    async run(id) {
+      let ia = idx, a = foods[ia];
+      a.visible = true; a.userData.b = 0.15; a.userData.opacity = 0; caption(a);
+      await tween({ targets: a.userData, opacity: 1, duration: 400 });
+      while (id === runId) {
+        await wait(1000); if (id !== runId) return;
+        const ib = nextIdx(), b = foods[ib]; caption(b);
+        writeMorph(samples[ia], samples[ia], 0);
+        points.rotation.y = a.userData.spin.rotation.y; points.visible = true; pMat.opacity = 0;
+        tween({ targets: pMat, opacity: 1, duration: 200 });
+        await tween({ targets: a.userData, opacity: 0, duration: 300 }); if (id !== runId) return;
+        a.visible = false;
+        const st = { p: 0 };
+        await tween({ targets: st, p: 1, duration: 1500, easing: 'linear', update: () => writeMorph(samples[ia], samples[ib], st.p) });
+        if (id !== runId) return;
+        b.visible = true; b.userData.b = 0.15; b.userData.opacity = 0; b.userData.spin.rotation.y = points.rotation.y;
+        tween({ targets: pMat, opacity: 0, duration: 350 });
+        await tween({ targets: b.userData, opacity: 1, duration: 350 }); if (id !== runId) return;
+        points.visible = false; a = b; ia = ib;
+      }
+    },
+  },
+
+  checkout: {
+    label: 'Checkout',
+    note: 'Items ride a checkout belt, get a laser scan, then move on. Ties the loader to the shopping story.',
+    setup() {
+      spinSpeed = 0; bob = 0; belt.visible = true;
+      foods.forEach(p => { p.userData.spin.rotation.y = 0.5; });
+    },
+    async slide(a, b, id) {
+      const st = { s: 0 }, base = beltTex.offset.x;
+      if (b) { b.visible = true; b.position.x = 3.8; }
+      await tween({
+        targets: st, s: 1, duration: 1100, easing: 'easeInOutQuad',
+        update: () => {
+          if (a) a.position.x = -3.8 * st.s;
+          if (b) b.position.x = 3.8 * (1 - st.s);
+          beltTex.offset.x = base + 3.8 * st.s;
+        },
+      });
+      if (id !== runId) return;
+      if (a) { a.visible = false; a.position.x = 0; }
+      // Inertia wobble when the belt stops
+      if (b) await tween({ targets: b.rotation, z: [{ value: 0.14, duration: 120, easing: 'easeOutQuad' }, { value: 0, duration: 700, easing: 'easeOutElastic(1, .4)' }] });
+    },
+    async scan(p, id) {
+      laser.visible = true; laser.position.x = -1.1;
+      await tween({ targets: laser.position, x: [{ value: 1.1, duration: 380, easing: 'easeInOutSine' }, { value: -1.1, duration: 380, easing: 'easeInOutSine' }] });
+      if (id !== runId) return;
+      laser.visible = false;
+      await tween({ targets: p.scale, x: [{ value: 1.08, duration: 110 }, { value: 1, duration: 260 }], y: [{ value: 1.08, duration: 110 }, { value: 1, duration: 260 }], z: [{ value: 1.08, duration: 110 }, { value: 1, duration: 260 }], easing: 'easeOutQuad' });
+    },
+    async run(id) {
+      let a = foods[idx]; caption(a);
+      await this.slide(null, a, id);
+      while (id === runId) {
+        await this.scan(a, id); if (id !== runId) return;
+        await wait(350); if (id !== runId) return;
+        const b = foods[nextIdx()]; caption(b);
+        await this.slide(a, b, id); if (id !== runId) return;
+        a = b;
+      }
+    },
+  },
+};
+
+/* ---------- Render loop ---------- */
+const clock = new THREE.Clock(), tmp = new THREE.Vector3();
+let T = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05); T += dt;
+  mode?.tick?.(dt, T);
+  for (const p of foods) {
+    const u = p.userData;
+    if (p.visible) { u.spin.rotation.y += dt * spinSpeed; u.spin.position.y = bob * Math.sin(T * 2.2); }
+    p.position.y = FLOOR + u.b + u.halfH * p.scale.y;
+    for (const m of u.mats) { m.opacity = u.opacity; m.depthWrite = u.opacity > 0.99; }
+    // Contact shadow follows the item and softens as it lifts
+    u.spin.getWorldPosition(tmp);
+    const lift = Math.max(0, tmp.y - FLOOR - u.halfH * p.scale.y);
+    const s = u.foot * 1.25 * Math.max(0, p.scale.x) / (1 + lift * 0.8);
+    u.shadow.visible = p.visible && s > 0.01;
+    u.shadow.position.set(tmp.x, FLOOR + 0.003, tmp.z);
+    u.shadow.scale.set(s, s * 0.7, 1);
+    u.shadow.material.opacity = u.opacity / (1 + lift * 1.5);
+  }
+  renderer.render(scene, camera);
+});
+
+/* ---------- UI ---------- */
+const nav = document.getElementById('modes'), noteEl = document.getElementById('note');
+function start(key) {
+  runId++; resetAll(); mode = modes[key];
+  mode.setup(); mode.run(runId);
+  noteEl.textContent = mode.note;
+  nav.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.key === key));
+  history.replaceState(null, '', '#' + key);
+}
+for (const [key, m] of Object.entries(modes)) {
+  const b = document.createElement('button'); b.textContent = m.label; b.dataset.key = key;
+  b.onclick = () => start(key); nav.appendChild(b);
+}
+start(modes[location.hash.slice(1)] ? location.hash.slice(1) : 'pop');
+</script>
+</body>
+</html>
