@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vercel’s design.md, explained and remodeled for CR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet" referrerpolicy="no-referrer">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #FFFFFF; --bg-2: #FAFAFA; --text: #171717; --text-2: #4D4D4D;
+    --line: #EAEAEA; --line-strong: #C9C9C9; --focus: #0070F3;
+    --w-regular: 400; --w-heading: 450; --w-medium: 500; --w-semibold: 600;
+    --gutter: 24px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #000000; --bg-2: #0A0A0A; --text: #EDEDED; --text-2: #A1A1A1;
+      --line: #2E2E2E; --line-strong: #454545; --focus: #52A8FF; }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px; line-height: 24px; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, p, ul, ol, dl, dd, dt, figure, pre { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+  a:hover { text-decoration-color: currentColor; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+  code { font-family: "Geist Mono", ui-monospace, Menlo, monospace; font-size: 0.875em; }
+
+  .skip { position: absolute; left: 16px; top: -100px; background: var(--text); color: var(--bg);
+    padding: 8px 16px; border-radius: 6px; text-decoration: none; z-index: 10; }
+  .skip:focus { top: 16px; }
+
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 0 var(--gutter); }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+  .grid > * { min-width: 0; }
+
+  .masthead { padding: 24px 0; }
+  .masthead .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+    font-size: 14px; line-height: 20px; color: var(--text-2); }
+  .masthead strong { color: var(--text); font-weight: var(--w-semibold); }
+
+  /* Opening */
+  .opening { padding: 64px 0 96px; }
+  .opening-claim { grid-column: 1 / span 7; }
+  .opening-side { grid-column: 9 / span 4; }
+  h1 { font-size: 56px; line-height: 56px; font-weight: var(--w-heading); letter-spacing: -0.06em; text-wrap: balance; }
+  .lede { margin-top: 24px; font-size: 20px; line-height: 32px; color: var(--text-2); max-width: 34em; }
+  .layers h2 { font-size: 16px; line-height: 24px; font-weight: var(--w-medium); padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .layers li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .layers .name { font-weight: var(--w-medium); }
+  .layers .desc { display: block; color: var(--text-2); font-size: 14px; line-height: 20px; margin-top: 4px; }
+
+  /* Section shell */
+  .part { padding: 96px 0; border-top: 1px solid var(--line); }
+  .part-head { grid-column: 1 / span 7; margin-bottom: 48px; }
+  .part-title { font-size: 40px; line-height: 48px; font-weight: var(--w-heading); letter-spacing: -0.06em; text-wrap: balance; }
+  .part-intro { margin-top: 16px; font-size: 18px; line-height: 28px; color: var(--text-2); max-width: 36em; }
+
+  /* Remodel map table */
+  .table-wrap { overflow-x: auto; border-top: 1px solid var(--line-strong); }
+  table { width: 100%; border-collapse: collapse; min-width: 760px; }
+  caption { text-align: left; caption-side: top; padding-bottom: 12px; font-size: 14px; line-height: 20px; color: var(--text-2); }
+  th, td { text-align: left; vertical-align: baseline; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+  thead th { font-size: 13px; line-height: 18px; font-weight: var(--w-medium); color: var(--text-2); vertical-align: bottom; }
+  tbody th { font-weight: var(--w-medium); white-space: nowrap; }
+  tbody th a { text-decoration: none; }
+  tbody th a:hover { text-decoration: underline; }
+  td.verdict { white-space: nowrap; font-weight: var(--w-medium); }
+  td { color: var(--text-2); }
+  tbody tr.group th { padding-top: 24px; font-size: 13px; line-height: 18px; color: var(--text-2); font-weight: var(--w-medium); }
+
+  /* Section entries */
+  .toc-layout { align-items: start; }
+  .toc { grid-column: 1 / span 3; position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow: auto; padding-bottom: 24px; }
+  .toc h2 { font-size: 14px; line-height: 20px; font-weight: var(--w-medium); margin-bottom: 12px; }
+  .toc li + li { margin-top: 6px; }
+  .toc a { font-size: 14px; line-height: 20px; color: var(--text-2); text-decoration: none; }
+  .toc a:hover { color: var(--text); }
+  .toc .toc-group { margin-top: 16px; font-size: 13px; line-height: 18px; color: var(--text-2); font-weight: var(--w-medium); }
+  .toc .toc-group:first-child { margin-top: 0; }
+  .entries { grid-column: 4 / span 9; }
+
+  .entry { padding: 48px 0; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+  .entry:first-child { padding-top: 0; border-top: 0; }
+  .entry-head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+  .entry h3 { font-size: 24px; line-height: 32px; font-weight: var(--w-heading); letter-spacing: -0.04em; }
+  .entry .source { font-size: 13px; line-height: 18px; color: var(--text-2); white-space: nowrap; }
+  .group-title { font-size: 32px; line-height: 40px; font-weight: var(--w-heading); letter-spacing: -0.04em;
+    padding: 64px 0 32px; scroll-margin-top: 24px; }
+  .group-title:first-child { padding-top: 0; }
+
+  .rows { display: grid; grid-template-columns: 9em minmax(0, 1fr); column-gap: var(--gutter); }
+  .rows dt { font-size: 14px; line-height: 24px; font-weight: var(--w-medium); padding: 16px 0; border-top: 1px solid var(--line); }
+  .rows dd { padding: 16px 0; border-top: 1px solid var(--line); max-width: 44em; }
+  .rows dt.cr, .rows dd.cr { border-top-color: var(--line-strong); }
+  .rows dd > * + * { margin-top: 12px; }
+  .rows dd ul li { padding-left: 16px; position: relative; }
+  .rows dd ul li::before { content: ""; position: absolute; left: 0; top: 11px; width: 6px; height: 1px; background: currentColor; }
+  .rows dd ul li + li { margin-top: 6px; }
+  .verdict-line { font-weight: var(--w-medium); }
+  .ask { color: var(--text-2); }
+  .ask strong { color: var(--text); font-weight: var(--w-medium); }
+
+  /* Skeleton */
+  .skeleton-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 16px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px;
+    font: inherit; font-size: 14px; font-weight: var(--w-medium); cursor: pointer;
+    background: var(--text); color: var(--bg); border: 0; }
+  .btn:hover { opacity: 0.88; }
+  .copy-status { font-size: 14px; color: var(--text-2); margin-left: 12px; }
+  pre { background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; padding: 24px;
+    max-width: 100%; overflow-x: auto; font-family: "Geist Mono", ui-monospace, Menlo, monospace;
+    font-size: 13px; line-height: 20px; white-space: pre; }
+
+  .questions { counter-reset: q; }
+  .questions li { display: grid; grid-template-columns: 2em minmax(0, 1fr); column-gap: 8px; padding: 16px 0; border-top: 1px solid var(--line); max-width: 52em; }
+  .questions li::before { counter-increment: q; content: counter(q); color: var(--text-2); font-variant-numeric: tabular-nums; }
+  .questions strong { font-weight: var(--w-medium); }
+
+  .footer { border-top: 1px solid var(--line); padding: 32px 0 48px; }
+  .footer .wrap { font-size: 14px; line-height: 20px; color: var(--text-2); display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+
+  @media (max-width: 1080px) {
+    .opening-claim, .opening-side, .part-head { grid-column: 1 / -1; }
+    .opening-side { margin-top: 48px; }
+    .toc { display: none; }
+    .entries { grid-column: 1 / -1; }
+  }
+  @media (max-width: 640px) {
+    :root { --gutter: 16px; }
+    .opening { padding: 40px 0 64px; }
+    h1 { font-size: 40px; line-height: 40px; }
+    .lede { font-size: 18px; line-height: 28px; }
+    .part { padding: 64px 0; }
+    .part-title { font-size: 32px; line-height: 40px; letter-spacing: -0.04em; }
+    .rows { grid-template-columns: minmax(0, 1fr); }
+    .rows dt { padding-bottom: 4px; }
+    .rows dd { border-top: 0; padding-top: 0; }
+    .entry-head { flex-direction: column; gap: 4px; }
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <span><strong>Design guidelines study</strong></span>
+    <span>Working draft for the CR Advocacy and Fundraising team</span>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Opening -->
+  <section class="opening" aria-labelledby="page-title">
+    <div class="wrap grid">
+      <div class="opening-claim">
+        <h1 id="page-title">How Vercel’s design.md works, and what CR should keep</h1>
+        <p class="lede">Vercel’s file is a set of instructions that tells an AI, or a designer, how to make anything that speaks as Vercel. This page explains each section in plain words, says why it works, and suggests what to keep, change, or fill in for Consumer Reports.</p>
+      </div>
+      <div class="opening-side layers">
+        <h2>The file has four layers</h2>
+        <ul>
+          <li><span class="name">Judgment</span><span class="desc">Who the work is for and what it must prove. Most of this transfers to CR as is.</span></li>
+          <li><span class="name">Rules</span><span class="desc">Grid, type, color, data, and writing. The logic transfers; the brand values change.</span></li>
+          <li><span class="name">Canvases</span><span class="desc">One set of rules for each format. CR needs different formats, such as email and petitions.</span></li>
+          <li><span class="name">Enforcement</span><span class="desc">A review checklist, a list of banned habits, and exact tokens. CR must supply its own tokens.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Remodel map -->
+  <section class="part" id="map" aria-labelledby="map-title">
+    <div class="wrap">
+      <div class="grid"><div class="part-head">
+        <h2 class="part-title" id="map-title">Most sections transfer. Four need CR’s own facts.</h2>
+        <p class="part-intro"><strong>Keep</strong> means use the logic almost word for word. <strong>Adapt</strong> means keep the logic but rewrite it for CR’s work. <strong>Replace</strong> means CR must supply its own facts, such as logo files, fonts, and colors.</p>
+      </div></div>
+      <div class="table-wrap">
+        <table>
+          <caption>All 24 parts of Vercel’s design.md, in file order, with a suggested action for CR</caption>
+          <thead>
+            <tr><th scope="col">Section</th><th scope="col">Action for CR</th><th scope="col">Main change</th></tr>
+          </thead>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="3">Setup</th></tr>
+            <tr><th scope="row"><a href="#s-frontmatter">Front matter</a></th><td class="verdict">Adapt</td><td>List CR’s formats: ratings pages, petitions, donation pages, emails, and policy reports.</td></tr>
+            <tr><th scope="row"><a href="#s-role">Design like Vercel</a></th><td class="verdict">Adapt</td><td>Add advocate and fundraiser to the list of roles.</td></tr>
+            <tr><th scope="row"><a href="#s-brand">Brand context</a></th><td class="verdict">Adapt</td><td>Replace “calm and technical” with CR’s voice: independent, evidence-led, on the consumer’s side.</td></tr>
+            <tr><th scope="row"><a href="#s-canvas">Choose the artifact</a></th><td class="verdict">Adapt</td><td>Add email, petition, and donation rows. Vercel excludes email; CR cannot.</td></tr>
+            <tr><th scope="row"><a href="#s-logos">Download logos</a></th><td class="verdict">Replace</td><td>Link to CR’s approved logo files.</td></tr>
+            <tr><th scope="row"><a href="#s-priority">Priority order</a></th><td class="verdict">Adapt</td><td>Add test integrity, legal review, and donor privacy at the top.</td></tr>
+            <tr><th scope="row"><a href="#s-ask">When to ask questions</a></th><td class="verdict">Adapt</td><td>Add lobbying claims, tax language, and gift amounts.</td></tr>
+            <tr><th scope="row"><a href="#s-integrate">Integrate with the project</a></th><td class="verdict">Replace</td><td>Point to CR’s own code base and design system.</td></tr>
+            <tr class="group"><th scope="rowgroup" colspan="3">Process</th></tr>
+            <tr><th scope="row"><a href="#s-frame">Frame the audience’s job</a></th><td class="verdict">Keep</td><td>The two reading speeds map to “finding” and “how we tested.”</td></tr>
+            <tr><th scope="row"><a href="#s-compose">Choose the composition</a></th><td class="verdict">Keep</td><td>Add openings for a petition and a donation page.</td></tr>
+            <tr class="group"><th scope="rowgroup" colspan="3">Visual system</th></tr>
+            <tr><th scope="row"><a href="#s-authorship">Authorship</a></th><td class="verdict">Replace</td><td>CR’s logo rules: placement, clear space, and color versions.</td></tr>
+            <tr><th scope="row"><a href="#s-grid">Grid and alignment</a></th><td class="verdict">Keep</td><td>Confirm CR’s column count and breakpoints.</td></tr>
+            <tr><th scope="row"><a href="#s-type">Typography and rhythm</a></th><td class="verdict">Adapt</td><td>Swap in CR’s fonts. Consider a larger body size for older readers.</td></tr>
+            <tr><th scope="row"><a href="#s-voice">Writing voice</a></th><td class="verdict">Adapt</td><td>Add CR’s rules for ratings words, such as “Recommended.”</td></tr>
+            <tr><th scope="row"><a href="#s-color">Color and surfaces</a></th><td class="verdict">Adapt</td><td>Keep color scarce, but reserve it for ratings and the main action.</td></tr>
+            <tr><th scope="row"><a href="#s-data">Data and evidence</a></th><td class="verdict">Keep</td><td>Add rules for ratings scales and survey sample sizes.</td></tr>
+            <tr><th scope="row"><a href="#s-calc">Calculators and interaction</a></th><td class="verdict">Adapt</td><td>Apply the same rules to donation and petition forms.</td></tr>
+            <tr><th scope="row"><a href="#s-motion">Motion and delight</a></th><td class="verdict">Keep</td><td>No change.</td></tr>
+            <tr><th scope="row"><a href="#s-media">Media and icons</a></th><td class="verdict">Adapt</td><td>Allow real lab photos as evidence. Keep the ban on stock images.</td></tr>
+            <tr class="group"><th scope="rowgroup" colspan="3">Canvases and enforcement</th></tr>
+            <tr><th scope="row"><a href="#s-canvases">The four canvases</a></th><td class="verdict">Adapt</td><td>Add email, petition, and donation canvases.</td></tr>
+            <tr><th scope="row"><a href="#s-review">Inspect and revise</a></th><td class="verdict">Adapt</td><td>Add checks for methodology links, legal claims, and donor trust.</td></tr>
+            <tr><th scope="row"><a href="#s-reject">Reject generated-design reflexes</a></th><td class="verdict">Adapt</td><td>Add fundraising dark patterns, such as fake deadlines.</td></tr>
+            <tr><th scope="row"><a href="#s-tokens">Foundation values and CSS API</a></th><td class="verdict">Replace</td><td>CR’s exact colors, fonts, spacing, and code classes.</td></tr>
+            <tr><th scope="row"><a href="#s-a11y">Accessibility</a></th><td class="verdict">Keep</td><td>Consider a stricter target than WCAG AA.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section by section -->
+  <section class="part" id="sections" aria-labelledby="sections-title">
+    <div class="wrap">
+      <div class="grid"><div class="part-head">
+        <h2 class="part-title" id="sections-title">Section by section</h2>
+        <p class="part-intro">Each entry has three parts: what the section says, why it works, and what to do for CR. The line labels point to <code>design.md</code> so you can read the original next to this page.</p>
+      </div></div>
+
+      <div class="grid toc-layout">
+        <nav class="toc" aria-label="Sections">
+          <h2>Jump to</h2>
+          <ul>
+            <li class="toc-group">Setup</li>
+            <li><a href="#s-frontmatter">Front matter</a></li>
+            <li><a href="#s-role">Design like Vercel</a></li>
+            <li><a href="#s-brand">Brand context</a></li>
+            <li><a href="#s-canvas">Choose the artifact</a></li>
+            <li><a href="#s-logos">Download logos</a></li>
+            <li><a href="#s-priority">Priority order</a></li>
+            <li><a href="#s-ask">When to ask questions</a></li>
+            <li><a href="#s-integrate">Integrate with the project</a></li>
+            <li class="toc-group">Process</li>
+            <li><a href="#s-frame">Frame the audience’s job</a></li>
+            <li><a href="#s-compose">Choose the composition</a></li>
+            <li class="toc-group">Visual system</li>
+            <li><a href="#s-authorship">Authorship</a></li>
+            <li><a href="#s-grid">Grid and alignment</a></li>
+            <li><a href="#s-type">Typography and rhythm</a></li>
+            <li><a href="#s-voice">Writing voice</a></li>
+            <li><a href="#s-color">Color and surfaces</a></li>
+            <li><a href="#s-data">Data and evidence</a></li>
+            <li><a href="#s-calc">Calculators and interaction</a></li>
+            <li><a href="#s-motion">Motion and delight</a></li>
+            <li><a href="#s-media">Media and icons</a></li>
+            <li class="toc-group">Canvases and enforcement</li>
+            <li><a href="#s-canvases">The four canvases</a></li>
+            <li><a href="#s-review">Inspect and revise</a></li>
+            <li><a href="#s-reject">Reject reflexes</a></li>
+            <li><a href="#s-tokens">Foundation values and CSS API</a></li>
+            <li><a href="#s-a11y">Accessibility</a></li>
+            <li class="toc-group">Next steps</li>
+            <li><a href="#skeleton">Starter outline</a></li>
+            <li><a href="#questions">Questions for the brand team</a></li>
+          </ul>
+        </nav>
+
+        <div class="entries">
+
+          <h3 class="group-title" id="g-setup">Setup</h3>
+
+          <article class="entry" id="s-frontmatter">
+            <div class="entry-head"><h3>Front matter</h3><span class="source">Lines 1–7</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>A short header gives the file a name, a version number, and one long sentence that lists every kind of work the file covers: reports, proposals, launch pages, decks, and social cards.</dd>
+              <dt>Why it works</dt>
+              <dd>An AI tool reads this sentence to decide when to load the file. A specific list of jobs means the file loads for the right requests and stays out of the wrong ones. The version number lets the team track changes.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Adapt. Name the file <code>cr-brand-guidelines</code> and list the work CR actually makes.</p>
+                <p>Suggested list: ratings and test-result pages, buying guides, advocacy campaign pages, petitions, donation pages, fundraising and advocacy emails, policy reports and comment letters, slide decks, and social cards.</p>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-role">
+            <div class="entry-head"><h3>Design like Vercel</h3><span class="source">Lines 9–11</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>Act as a designer, editor, information architect, data storyteller, and design engineer. Shape the argument and the design together. Do not just restyle a pile of data.</dd>
+              <dt>Why it works</dt>
+              <dd>It sets the bar above “make it look nice.” The reader gets a role with judgment, so the output has a point of view, not only a layout.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Adapt. Keep the roles and add two that CR needs.</p>
+                <p>Add <strong>advocate</strong>, who turns a finding into a clear ask, and <strong>fundraiser</strong>, who connects a gift to a real outcome without pressure tactics.</p>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-brand">
+            <div class="entry-head"><h3>Brand context</h3><span class="source">Lines 13–19</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>
+                <p>Everything speaks as Vercel: precise, calm, direct, technical, evidence-led, and restrained. Earn trust through proof, never hype.</p>
+                <p>Start with the audience’s job, not the format. Ask who will see it, what they need to decide, the best supported answer, the proof, and the caveat that could change it.</p>
+                <p>One visual language across all formats. Only scale, density, and pacing change.</p>
+              </dd>
+              <dt>Why it works</dt>
+              <dd>It defines the voice in adjectives you can test against, and it bans the opposite (“hype, decoration, false certainty”). The five audience questions force every piece to have a purpose before any design starts.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Adapt. This section fits CR very well. CR’s brand is built on independent evidence.</p>
+                <p>Rewrite the voice for CR, for example: independent, evidence-led, plain-spoken, on the consumer’s side, and urgent only when the facts are. Keep the five audience questions word for word.</p>
+                <p class="ask"><strong>Decide:</strong> how advocacy urgency and fundraising warmth fit with a calm, evidence-led voice. Write that balance down here, because every campaign will test it.</p>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-canvas">
+            <div class="entry-head"><h3>Choose the artifact and its canvas</h3><span class="source">Lines 21–35</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>A table matches each format to how people see it and what must lead. A report is read alone at a desk. A slide is seen for seconds from across a room. A social card is glimpsed small in a feed. The file excludes product screens and email.</dd>
+              <dt>Why it works</dt>
+              <dd>The setting decides type size, density, and how much one view can hold. Naming the setting first stops the most common mistake: carrying habits from one format to another, such as a report pasted into slides.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Adapt. Keep the table and add CR’s formats.</p>
+                <ul>
+                  <li><strong>Ratings or test-result page:</strong> read alone to choose a product. The rating and its basis lead.</li>
+                  <li><strong>Petition or action page:</strong> a visitor arrives from email or social and decides in seconds. The ask and the action lead.</li>
+                  <li><strong>Donation page:</strong> the visitor has already decided to give. The form and one proof of impact lead.</li>
+                  <li><strong>Email:</strong> read on a phone in an inbox. One ask and one button lead. Vercel skips email; CR’s advocacy and fundraising depend on it.</li>
+                </ul>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-logos">
+            <div class="entry-head"><h3>Download logos</h3><span class="source">Lines 37–43</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>Direct links to the official logo files: black for light backgrounds, white for dark ones, in SVG and PNG.</dd>
+              <dt>Why it works</dt>
+              <dd>If the real files are one click away, nobody redraws the logo or uses an old copy. It removes a common source of brand errors.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Replace. Link to CR’s approved logo files.</p>
+                <p class="ask"><strong>Need from the brand team:</strong> stable public or internal links for each logo version, and any sub-brand or campaign marks that are allowed.</p>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-priority">
+            <div class="entry-head"><h3>Use this priority order</h3><span class="source">Lines 45–55</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>When rules conflict, protect them in this order: facts and constraints, the project’s existing setup, a clear answer, brand identity, fit to format, a layout made for this content, then polish.</dd>
+              <dt>Why it works</dt>
+              <dd>Every guide has conflicts. A ranked list settles them before they start. Note that facts outrank brand, and brand outranks polish. Accuracy always wins.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Adapt. Keep the order and make the first item specific to CR.</p>
+                <ul>
+                  <li>Protect test methods, ratings, and how results may be quoted. Never imply that CR endorses a product it did not rate that way.</li>
+                  <li>Protect claims that need legal or policy review, such as statements about laws, companies, or lawmakers.</li>
+                  <li>Protect donor and member privacy.</li>
+                </ul>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-ask">
+            <div class="entry-head"><h3>When to ask questions</h3><span class="source">Line 57</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>Ask one grouped set of questions only when a guess could change meaning: money, legal or security claims, privacy, numbers, deadlines, owners, or calls to action. Otherwise label the gap honestly and proceed.</dd>
+              <dt>Why it works</dt>
+              <dd>It stops two failures at once: an assistant that asks too many questions, and one that silently invents facts. The list makes “high stakes” concrete.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Adapt. Add CR’s high-stakes items.</p>
+                <p>Gift amounts and suggested asks, matching-gift terms, tax-deductibility language, claims about bills or regulators, petition targets, and any product rating or test result.</p>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-integrate">
+            <div class="entry-head"><h3>Integrate with the caller’s project</h3><span class="source">Lines 59–80</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>Work inside the existing code base. Do not force a new framework or file format. Load Vercel’s shared stylesheet and fonts in a set way. Do not add outside scripts, icon kits, or stock assets without permission.</dd>
+              <dt>Why it works</dt>
+              <dd>It keeps output usable by engineers. One shared stylesheet means every page gets the same tokens without anyone copying values by hand.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Replace. This part is technical and specific to Vercel’s stack.</p>
+                <p class="ask"><strong>Need from engineering:</strong> the name of CR’s design system, where its tokens and components live, and what tools campaign pages and emails are built in. If no shared stylesheet exists yet, start with the foundation values only.</p>
+              </dd>
+            </dl>
+          </article>
+
+          <h3 class="group-title" id="g-process">Process</h3>
+
+          <article class="entry" id="s-frame">
+            <div class="entry-head"><h3>Frame the audience’s job</h3><span class="source">Lines 84–110</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>
+                <p>Before designing, answer the audience questions in private. Then support two reading speeds:</p>
+                <ul>
+                  <li><strong>Executive path:</strong> title, headings, key numbers, and captions tell the whole story fast.</li>
+                  <li><strong>Audit path:</strong> tables, methods, and sources keep the full record.</li>
+                </ul>
+                <p>Simplify the words, never the claim. Keep every qualifier. One home for each claim; do not repeat it.</p>
+              </dd>
+              <dt>Why it works</dt>
+              <dd>Busy readers skim; careful readers check. Designing for both means nobody is forced to read everything, and nothing is lost. The qualifier rule protects trust: “unthrottled” must not become “a normal computer.”</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Keep. This is close to how CR already works.</p>
+                <p>Map the paths to CR terms: the executive path is the finding and the rating; the audit path is “How we test” and the data behind it. Add CR examples of qualifiers that must stay, such as the test conditions or the survey period behind a reliability score.</p>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-compose">
+            <div class="entry-head"><h3>Choose the composition</h3><span class="source">Lines 112–150</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>
+                <p>The first screen is the argument, not a title. Name the obvious template for the format, then reject it unless the content earns it. Pick the shape of the data first: rank as length, time as left to right, process as connected steps.</p>
+                <p>Give each section one focal point. Test with a squint: is the main point obvious with the words blurred?</p>
+              </dd>
+              <dt>Why it works</dt>
+              <dd>It fights the generic AI look: centered hero, then a grid of cards. Choosing geometry before components makes the layout follow the content instead of a template.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Keep. Add openings for CR’s formats to the “match the opening to the job” list.</p>
+                <ul>
+                  <li><strong>Petition:</strong> the problem in one line, the ask, and the form share the first screen.</li>
+                  <li><strong>Donation page:</strong> the form and one concrete outcome of a gift share the first screen.</li>
+                  <li><strong>Ratings page:</strong> the top-rated choice and why, next to the comparison.</li>
+                </ul>
+              </dd>
+            </dl>
+          </article>
+
+          <h3 class="group-title" id="g-visual">Visual system</h3>
+
+          <article class="entry" id="s-authorship">
+            <div class="entry-head"><h3>Authorship</h3><span class="source">Lines 158–169</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>Show the real logo once per view, where the eye starts or ends. Keep clear space around it. Never type the name in place of the logo, redraw it, recolor it, put it in a badge, or set another name beside it.</dd>
+              <dt>Why it works</dt>
+              <dd>Rare, correct use of the logo makes it feel official. Clear “never” rules are easier to follow than taste.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Replace the details, keep the structure.</p>
+                <p class="ask"><strong>Need from the brand team:</strong> CR’s logo placement, clear space, minimum size, color versions, and whether campaign names may sit near the logo.</p>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-grid">
+            <div class="entry-head"><h3>Grid and alignment</h3><span class="source">Lines 171–181</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>12 columns on desktop, 6 on tablet, 4 on phone. Reading text uses 6 to 7 columns; tables and charts may use all 12. Everything aligns to a shared edge. Large empty areas are a layout failure. Do not force unequal findings into equal boxes.</dd>
+              <dt>Why it works</dt>
+              <dd>A shared grid makes many pages feel like one system. The rule about unequal findings is the key idea: the layout should show which item matters most.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Keep. Confirm CR’s column counts and breakpoints match.</p>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-type">
+            <div class="entry-head"><h3>Typography and rhythm</h3><span class="source">Lines 183–210</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>
+                <p>One sans-serif for nearly everything; a monospace only for code and IDs. Use only the published type sizes.</p>
+                <p>Spacing shows structure: related things sit closer than unrelated things. Use a few spacing levels, each at least 1.5 times the one below. A heading sits closer to its own content than to the block above.</p>
+              </dd>
+              <dt>Why it works</dt>
+              <dd>The spacing rules are the most reusable part of the file. They turn “it looks off” into a test you can measure: list every gap and name the relationship it stands for.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Adapt. Keep the spacing rules word for word. Swap in CR’s fonts and type scale.</p>
+                <p class="ask"><strong>Decide:</strong> CR’s readers include many older adults. Consider a larger minimum body size and a stricter limit on small gray text than Vercel uses.</p>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-voice">
+            <div class="entry-head"><h3>Writing voice</h3><span class="source">Lines 212–216</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>Sentence-case headings that state a claim. No all-caps labels, no em dashes. Write like a trusted colleague. A list of banned hype words (seamless, powerful, game-changing). No rhetorical questions, no exclamation marks, no “It’s not X, it’s Y.”</dd>
+              <dt>Why it works</dt>
+              <dd>A banned-word list is easy to check and removes the most generic copy. Headings that state a claim let a skimmer get the story from the headings alone.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Adapt. Keep the base rules and add CR’s own word list.</p>
+                <ul>
+                  <li>Words tied to CR ratings, such as “Recommended” or “best,” only when a CR rating supports them.</li>
+                  <li>Words that overstate test results, such as “safe,” “proven,” or “guaranteed,” only when the method supports them.</li>
+                  <li>Fundraising words that add pressure without facts, such as “last chance” or “before midnight,” only when a real deadline exists.</li>
+                </ul>
+                <p class="ask"><strong>Decide:</strong> whether exclamation marks and rhetorical questions are allowed in fundraising email, where they are common.</p>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-color">
+            <div class="entry-head"><h3>Color, surfaces, and boundaries</h3><span class="source">Lines 218–230</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>Design in black, white, and gray. Use color only when it carries meaning, and pair it with a second cue. Use space before borders and boxes. No card around every section. A hard ban on decorative gradients, glows, and textures.</dd>
+              <dt>Why it works</dt>
+              <dd>When color is rare, it gets noticed. Saving it for meaning keeps the eye on what matters.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Adapt. CR has a brand color and a ratings color scale, so “monochrome” is too strict.</p>
+                <p>Keep the logic: neutral by default, brand color for the main action and identity, ratings colors only for ratings. Never use a ratings color for decoration, and always pair it with a number or label.</p>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-data">
+            <div class="entry-head"><h3>Data and evidence</h3><span class="source">Lines 232–276</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>Honest charts: show units, periods, and sample bases; start bars at zero; label directly instead of with legends; bars have square corners. Detailed table rules, such as right-aligning number columns with their headers.</dd>
+              <dt>Why it works</dt>
+              <dd>Each rule closes a known way charts mislead or confuse. Precise table rules remove dozens of small design choices.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Keep. This section is a natural fit for a testing organization.</p>
+                <p>Add rules for CR’s ratings: how the scale looks, what each level means, and how to show it in a table. Add a rule to show the sample size and period next to every survey-based result.</p>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-calc">
+            <div class="entry-head"><h3>Calculators and interaction</h3><span class="source">Lines 278–299</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>Interaction is evidence. One control for each variable. Show the default result before any input. Use native controls with visible labels. Keep invalid input and show an error; do not silently change it.</dd>
+              <dt>Why it works</dt>
+              <dd>It treats forms as part of the argument, not chrome. The error rule respects the user’s input.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Adapt. Apply the same rules to donation and petition forms.</p>
+                <p>Examples: show a default gift amount; make one-time versus monthly an explicit choice; never pre-select monthly; show what the gift does in the summary line; ask only for the fields the action needs.</p>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-motion">
+            <div class="entry-head"><h3>Motion and delight</h3><span class="source">Lines 301–305</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>Default to stillness. Motion only to explain a change or confirm an action. No reveal-on-scroll, parallax, or bounce. Delight comes from clarity, not effects.</dd>
+              <dt>Why it works</dt>
+              <dd>Effects slow readers down and age quickly. Clarity is a more durable kind of delight.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr"><p class="verdict-line">Keep as is.</p></dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-media">
+            <div class="entry-head"><h3>Media and icons</h3><span class="source">Lines 307–311</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>Use images only when they are evidence. No stock photos, AI illustrations, fake screenshots, or decorative icons. If you need a visual and have none, show the real product.</dd>
+              <dt>Why it works</dt>
+              <dd>Real evidence builds trust; decoration spends it.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Adapt. CR has strong real evidence: photos and video from its own labs.</p>
+                <p>Allow real lab and testing photography as the main visual. Keep the ban on stock and AI images. Add a rule that photos must show the real test or product they describe.</p>
+                <p class="ask"><strong>Need:</strong> where approved lab photos live, and the rules for showing brand names on products in photos.</p>
+              </dd>
+            </dl>
+          </article>
+
+          <h3 class="group-title" id="g-enforce">Canvases and enforcement</h3>
+
+          <article class="entry" id="s-canvases">
+            <div class="entry-head"><h3>The four canvases</h3><span class="source">Lines 313–390</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>
+                <p>Exact rules for each format:</p>
+                <ul>
+                  <li><strong>Documents:</strong> logo header and footer, no hero, no invented call to action.</li>
+                  <li><strong>Marketing pages:</strong> headline, paragraph, and main button in the first screen; exact type sizes; one main and one secondary button.</li>
+                  <li><strong>Slide decks:</strong> one point per slide, large type, evidence fills the slide.</li>
+                  <li><strong>Fixed graphics:</strong> one message, the logo, nothing else.</li>
+                </ul>
+              </dd>
+              <dt>Why it works</dt>
+              <dd>Shared rules set the language; canvas rules set the size. Exact numbers, such as “64px headline,” remove guesswork.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Adapt. Keep all four and add three.</p>
+                <ul>
+                  <li><strong>Email:</strong> one ask, one button, readable on a phone, works with images turned off, a plain-text version.</li>
+                  <li><strong>Petition page:</strong> the ask, the target, and the form in the first screen; a clear privacy note next to the form.</li>
+                  <li><strong>Donation page:</strong> the form in the first screen; one concrete result of a gift; tax and privacy notes next to the button.</li>
+                </ul>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-review">
+            <div class="entry-head"><h3>Inspect and revise</h3><span class="source">Lines 392–408</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>Render the real result at real sizes in light and dark. Review in a set order: first read, fit to format, language, layout, type, evidence, restraint, themes, then access. Fix the biggest problem first and repeat.</dd>
+              <dt>Why it works</dt>
+              <dd>An ordered checklist puts the most important checks first, so time runs out on polish, not on meaning.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Adapt. Add CR checks.</p>
+                <ul>
+                  <li>Does every rating or result link to how it was tested?</li>
+                  <li>Has every legal or policy claim been reviewed?</li>
+                  <li>Would a donor feel informed, not pressured?</li>
+                </ul>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-reject">
+            <div class="entry-head"><h3>Reject generated-design reflexes</h3><span class="source">Lines 410–444</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>A list of habits to never ship: all-caps labels, gradients, a card around everything, icon tiles, tiny gray text, hype words, fake screenshots, and more. When you find one, rewrite the element so you do not need it.</dd>
+              <dt>Why it works</dt>
+              <dd>It names the patterns that make AI output look generic. The last line matters most: the goal is not a bare, sterile page, but precise hierarchy and strong evidence.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Adapt. Keep the list and add fundraising and advocacy dark patterns.</p>
+                <ul>
+                  <li>Fake countdown timers or deadlines.</li>
+                  <li>Pre-selected monthly gifts or hidden fees.</li>
+                  <li>Guilt or shame copy.</li>
+                  <li>Progress bars toward goals that are not real.</li>
+                  <li>Ratings shown out of context, or ratings colors used as decoration.</li>
+                </ul>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-tokens">
+            <div class="entry-head"><h3>Foundation values and CSS API</h3><span class="source">Lines 446–504</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>The exact values behind the system: fonts, weights, type sizes, light and dark colors, a 4px spacing scale, corner radius. Then the list of allowed code class names and tokens, with a rule never to invent new ones.</dd>
+              <dt>Why it works</dt>
+              <dd>Words describe intent; numbers make it repeatable. A closed list of class names stops each page from inventing its own system.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Replace with CR’s values.</p>
+                <p class="ask"><strong>Need from design and engineering:</strong> CR’s fonts and weights, type scale, color tokens for light and dark, ratings colors, spacing scale, radius, and the names of CR’s design-system tokens and components.</p>
+              </dd>
+            </dl>
+          </article>
+
+          <article class="entry" id="s-a11y">
+            <div class="entry-head"><h3>Accessibility and responsive behavior</h3><span class="source">Lines 506–510</span></div>
+            <dl class="rows">
+              <dt>What it says</dt>
+              <dd>Use proper page structure, visible focus, labels, and text alternatives. Meet WCAG AA. Never rely on color alone. Tables and code scroll inside their own box on phones; the page never clips them.</dd>
+              <dt>Why it works</dt>
+              <dd>It sets a clear minimum and gives the common failure cases.</dd>
+              <dt class="cr">For CR</dt>
+              <dd class="cr">
+                <p class="verdict-line">Keep, and consider going further.</p>
+                <p>CR serves a broad public. Consider larger tap targets, larger body text, and AAA contrast for body copy.</p>
+              </dd>
+            </dl>
+          </article>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skeleton -->
+  <section class="part" id="skeleton" aria-labelledby="skeleton-title">
+    <div class="wrap">
+      <div class="grid"><div class="part-head">
+        <h2 class="part-title" id="skeleton-title">A starter outline for cr-design.md</h2>
+        <p class="part-intro">This keeps Vercel’s order and logic. Items in square brackets need CR’s own facts. Copy it into a new file and fill it in with the brand team.</p>
+      </div></div>
+      <div class="skeleton-head">
+        <span><button class="btn" type="button" id="copy">Copy outline</button><span class="copy-status" id="copy-status" role="status"></span></span>
+      </div>
+<pre id="outline"><code>---
+name: cr-brand-guidelines
+description: "Design, write, or improve official Consumer Reports work: ratings and
+  test-result pages, buying guides, advocacy and petition pages, donation pages,
+  fundraising and advocacy emails, policy reports, slide decks, and social cards.
+  Use whenever work needs CR judgment, independent evidence, plain language, and
+  the right scale for where it will be seen."
+metadata:
+  version: "0.1.0"
+---
+
+# Design like Consumer Reports
+
+Act as a designer, editor, information architect, data storyteller, advocate,
+and fundraiser. Shape the argument and the design together.
+
+## CR brand context
+Voice: independent, evidence-led, plain-spoken, on the consumer's side.
+Urgent only when the facts are. [Brand team: confirm voice words.]
+Start with the audience's job: who, where, what they must decide or do,
+the strongest supported answer, the proof, and the caveat.
+
+## Choose the artifact and its canvas
+| Artifact | How it is seen | What leads |
+| --- | --- | --- |
+| Ratings or test-result page | Alone, to choose a product | The rating and its basis |
+| Policy report or comment letter | Alone, to decide from evidence | The finding and its proof |
+| Petition or action page | Cold, from email or social | The ask and the form |
+| Donation page | Already intends to give | The form and one gift outcome |
+| Email | On a phone, in an inbox | One ask and one button |
+| Slide deck | In a room, behind a speaker | One point per slide |
+| Social card | Small, in a feed | One statement |
+
+## Logos
+[Links to approved CR logo files and rules for each color version.]
+
+## Priority order
+1. Protect test methods, ratings, and how results may be quoted.
+2. Protect claims that need legal or policy review.
+3. Protect donor and member privacy.
+4. Preserve the project's existing setup.
+5. Make the audience's question and answer clear.
+6. Make CR authorship clear.
+7. Fit the canvas.
+8. Choose a layout made for this content.
+9. Refine details.
+
+## Ask before guessing
+Gift amounts, matching terms, tax language, claims about bills or companies,
+petition targets, and any rating or test result.
+
+## Work in four passes
+### Frame the audience's job
+Executive path: the finding and the rating.
+Audit path: how we test, data, sources.
+### Choose the composition
+[Keep Vercel's rules. Add openings for petition, donation, and ratings pages.]
+
+### Visual system
+#### Authorship        [CR logo placement and clear space]
+#### Grid              [Confirm 12 / 6 / 4 columns and breakpoints]
+#### Typography        [CR fonts and type scale; keep spacing rules]
+#### Writing voice     [Base rules + CR ratings words + fundraising words]
+#### Color             [Neutral by default; brand color for action;
+                        ratings colors only for ratings]
+#### Data and evidence [Ratings scale rules; sample size and period]
+#### Forms             [Donation and petition form rules]
+#### Motion            Default to stillness.
+#### Media             Real lab photos as evidence. No stock or AI images.
+
+## Canvases
+### Documents and policy reports
+### Ratings pages
+### Petition and action pages
+### Donation pages
+### Email
+### Slide decks
+### Social cards
+
+## Inspect and revise
+[Vercel's ordered checklist + CR checks: methods linked, claims reviewed,
+donor informed not pressured.]
+
+## Reject these habits
+[Vercel's list + fake deadlines, pre-selected monthly gifts, guilt copy,
+fake progress bars, ratings out of context.]
+
+## Foundation values
+[CR fonts, weights, type scale, colors (light and dark), ratings colors,
+spacing, radius.]
+
+## Accessibility
+WCAG AA minimum. [Decide: larger body text, larger tap targets, AAA body
+contrast.]</code></pre>
+    </div>
+  </section>
+
+  <!-- Questions -->
+  <section class="part" id="questions" aria-labelledby="questions-title">
+    <div class="wrap">
+      <div class="grid"><div class="part-head">
+        <h2 class="part-title" id="questions-title">Questions to settle with the brand team</h2>
+        <p class="part-intro">These answers fill the bracketed items in the outline. Most are facts, not opinions, so one meeting should clear the list.</p>
+      </div></div>
+      <ol class="questions">
+        <li><span><strong>Logo:</strong> where are the approved files, and what are the rules for placement, clear space, and color versions?</span></li>
+        <li><span><strong>Fonts and colors:</strong> what are CR’s fonts, type scale, brand colors, and dark-mode values?</span></li>
+        <li><span><strong>Ratings:</strong> what are the rules for showing ratings, ratings colors, and words like “Recommended” outside the ratings pages?</span></li>
+        <li><span><strong>Voice:</strong> how urgent may advocacy copy be, and are exclamation marks allowed in fundraising email?</span></li>
+        <li><span><strong>Legal:</strong> which claims need review, and what tax and privacy text must appear next to forms?</span></li>
+        <li><span><strong>Photos:</strong> where do approved lab photos live, and may product brand names appear in them?</span></li>
+        <li><span><strong>Design system:</strong> what is it called, where are its tokens, and what tools build campaign pages and emails?</span></li>
+        <li><span><strong>Accessibility:</strong> should CR set a stricter target than WCAG AA for its audience?</span></li>
+      </ol>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <span>Source: Vercel’s design.md, version 2.3.0, saved in this repository as <code>design.md</code>.</span>
+    <span>Suggestions for CR are a working draft, not approved brand guidance.</span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('copy').addEventListener('click', function () {
+    var text = document.getElementById('outline').innerText;
+    var status = document.getElementById('copy-status');
+    navigator.clipboard.writeText(text).then(function () {
+      status.textContent = 'Copied';
+    }, function () {
+      status.textContent = 'Copy failed. Select the text and copy it by hand.';
+    });
+  });
+</script>
+</body>
+</html>
