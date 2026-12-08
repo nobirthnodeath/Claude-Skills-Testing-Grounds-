@@ -3,284 +3,178 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Stand-in font: Figtree (Google Fonts) until the licensed CR Averta can load. Remove this link when using the Ozma package. -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <title>Sponsor a Lab</title>
 <meta name="claude:search" content="A design prototype of a donation page where visitors choose a product-testing lab to sponsor. One featured lab leads, four secondary labs follow, and a sticky gift form takes a lab, frequency, and amount. Clean white layout with green pill buttons. No gifts are collected.">
 <meta name="description" content="Fund independent product testing by sponsoring one of our labs.">
 <!--
   Built with cr-design.md (Advocacy and donation pages canvas).
-  The Ozma CSS and the licensed CR Averta font ship in an internal package that this
-  standalone draft cannot load, so the page uses the Ozma 4.2 foundation values directly.
-  Page-owned variables use the "sal-" prefix; each comment names the Ozma token it stands in for.
+  Ozma's production CSS loads from CR's public CDN, pinned to 4.2.0. foundation.css supplies the
+  tokens and the CR Averta and Publico fonts; each component has its own stylesheet.
+  Page-owned layout uses the "sal-" prefix and Ozma tokens only. No rule targets an ozma class.
 -->
+<link rel="stylesheet" href="https://cdn.consumerreports.org/ozma/static/4.2.0/shared/foundation.css">
+<link rel="stylesheet" href="https://cdn.consumerreports.org/ozma/static/4.2.0/assets/icon/Icon.css">
+<link rel="stylesheet" href="https://cdn.consumerreports.org/ozma/static/4.2.0/assets/button/Button.css">
+<link rel="stylesheet" href="https://cdn.consumerreports.org/ozma/static/4.2.0/assets/button-group/ButtonGroup.css">
+<link rel="stylesheet" href="https://cdn.consumerreports.org/ozma/static/4.2.0/assets/text-link/TextLink.css">
+<link rel="stylesheet" href="https://cdn.consumerreports.org/ozma/static/4.2.0/assets/dropdown/Dropdown.css">
+<link rel="stylesheet" href="https://cdn.consumerreports.org/ozma/static/4.2.0/assets/radio-button/RadioButton.css">
+<link rel="stylesheet" href="https://cdn.consumerreports.org/ozma/static/4.2.0/assets/text-field/TextField.css">
+<link rel="stylesheet" href="https://cdn.consumerreports.org/ozma/static/4.2.0/assets/inline-alert/InlineAlert.css">
+<link rel="stylesheet" href="https://cdn.consumerreports.org/ozma/static/4.2.0/assets/divider/Divider.css">
 <style>
-  :root {
-    color-scheme: light; /* Ozma defines no dark theme */
-    /* Color */
-    --sal-bg: #FFFFFF;            /* color-background-primary */
-    --sal-bg-2: #FAFAF7;          /* color-background-secondary */
-    --sal-bg-3: #F2F2ED;          /* color-background-tertiary */
-    --sal-text: #050500;          /* color-foreground-primary */
-    --sal-text-2: #666661;        /* color-foreground-secondary */
-    --sal-border: #D8D9D4;        /* color-border-subtle */
-    --sal-border-strong: #666661; /* strong border */
-    --sal-brand: #00803E;         /* color-background-brand. Ozma's token page mistypes it as "#0803E"; its Button images use #00803E */
-    --sal-brand-muted: #DAEDE0;   /* brand muted background, green-100 */
-    --sal-error: #AE0D00;         /* form error red, sampled from Ozma's Text Field and Inline Alert images. [Confirm: token name] */
-    --sal-hover: #E6E6E3;         /* neutral hover fill, sampled from Ozma's field and button images */
-    --sal-focus: #00803E;         /* Ozma focus ring: 2px brand green, offset about 2px */
-    /* Spacing: spacing.core.* (4px base) */
-    --sal-s-1: 4px; --sal-s-2: 8px; --sal-s-3: 12px; --sal-s-4: 16px; --sal-s-5: 20px;
-    --sal-s-6: 24px; --sal-s-8: 32px; --sal-s-10: 40px; --sal-s-12: 48px; --sal-s-16: 64px; --sal-s-24: 96px;
-    /* Shape: radius-* */
-    --sal-radius-xs: 4px;   /* radius-xsmall */
-    --sal-radius-sm: 8px;   /* radius-small */
-    --sal-radius-md: 16px;  /* radius-medium */
-    --sal-radius-full: 56px; /* radius-full: pill, as Ozma's Button images show */
-    /* Grid: Ozma Large fixed preset */
-    --sal-gutter: 32px;
-    --sal-margin: 56px;
-    --sal-section: 96px;    /* spacing.core.1200 */
+  /* ---------- Type: Ozma text styles built from their tokens (the CDN ships tokens, not classes) ---------- */
+  .sal-display, .sal-heading-xl, .sal-heading-sm, .sal-subheading, .sal-lead, .sal-body, .sal-body-strong, .sal-small, .sal-eyebrow {
+    font-family: var(--t-family); font-size: var(--t-size); line-height: var(--t-lh); letter-spacing: var(--t-ls); font-weight: var(--t-weight);
   }
+  .sal-display    { --t-family: var(--ozma-text-style-sans-mobile-display-lg-font-family); --t-size: var(--ozma-text-style-sans-mobile-display-lg-font-size); --t-lh: var(--ozma-text-style-sans-mobile-display-lg-line-height); --t-ls: var(--ozma-text-style-sans-mobile-display-lg-letter-spacing); --t-weight: var(--ozma-font-weight-bold); text-wrap: balance; }
+  .sal-heading-xl { --t-family: var(--ozma-text-style-sans-mobile-heading-xl-font-family); --t-size: var(--ozma-text-style-sans-mobile-heading-xl-font-size); --t-lh: var(--ozma-text-style-sans-mobile-heading-xl-line-height); --t-ls: var(--ozma-text-style-sans-mobile-heading-xl-letter-spacing); --t-weight: var(--ozma-font-weight-bold); text-wrap: balance; }
+  .sal-heading-sm { --t-family: var(--ozma-text-style-sans-mobile-heading-sm-font-family); --t-size: var(--ozma-text-style-sans-mobile-heading-sm-font-size); --t-lh: var(--ozma-text-style-sans-mobile-heading-sm-line-height); --t-ls: var(--ozma-text-style-sans-mobile-heading-sm-letter-spacing); --t-weight: var(--ozma-font-weight-semibold); }
+  .sal-subheading { --t-family: var(--ozma-text-style-sans-mobile-subheading-md-font-family); --t-size: var(--ozma-text-style-sans-mobile-subheading-md-font-size); --t-lh: var(--ozma-text-style-sans-mobile-subheading-md-line-height); --t-ls: var(--ozma-text-style-sans-mobile-subheading-md-letter-spacing); --t-weight: var(--ozma-font-weight-semibold); }
+  .sal-lead       { --t-family: var(--ozma-text-style-sans-mobile-lead-text-md-font-family); --t-size: var(--ozma-text-style-sans-mobile-lead-text-md-font-size); --t-lh: var(--ozma-text-style-sans-mobile-lead-text-md-line-height); --t-ls: var(--ozma-text-style-sans-mobile-lead-text-md-letter-spacing); --t-weight: var(--ozma-font-weight-regular); color: var(--ozma-foreground-color-foreground-secondary); }
+  .sal-body       { --t-family: var(--ozma-text-style-sans-mobile-body-default-font-family); --t-size: var(--ozma-text-style-sans-mobile-body-default-font-size); --t-lh: var(--ozma-text-style-sans-mobile-body-default-line-height); --t-ls: var(--ozma-text-style-sans-mobile-body-default-letter-spacing); --t-weight: var(--ozma-font-weight-regular); }
+  .sal-body-strong{ --t-family: var(--ozma-text-style-sans-mobile-body-strong-font-family); --t-size: var(--ozma-text-style-sans-mobile-body-strong-font-size); --t-lh: var(--ozma-text-style-sans-mobile-body-strong-line-height); --t-ls: var(--ozma-text-style-sans-mobile-body-strong-letter-spacing); --t-weight: var(--ozma-font-weight-semibold); }
+  .sal-small      { --t-family: var(--ozma-text-style-sans-mobile-body-sm-font-family); --t-size: var(--ozma-text-style-sans-mobile-body-sm-font-size); --t-lh: var(--ozma-text-style-sans-mobile-body-sm-line-height); --t-ls: var(--ozma-text-style-sans-mobile-body-sm-letter-spacing); --t-weight: var(--ozma-font-weight-regular); }
+  .sal-eyebrow    { --t-family: var(--ozma-text-style-sans-mobile-eyebrow-font-family); --t-size: var(--ozma-text-style-sans-mobile-eyebrow-font-size); --t-lh: var(--ozma-text-style-sans-mobile-eyebrow-line-height); --t-ls: var(--ozma-text-style-sans-mobile-eyebrow-letter-spacing); --t-weight: var(--ozma-font-weight-semibold); text-transform: uppercase; color: var(--ozma-foreground-color-foreground-secondary); }
+  @media (min-width: 768px) {
+    .sal-display    { --t-family: var(--ozma-text-style-sans-display-lg-font-family); --t-size: var(--ozma-text-style-sans-display-lg-font-size); --t-lh: var(--ozma-text-style-sans-display-lg-line-height); --t-ls: var(--ozma-text-style-sans-display-lg-letter-spacing); }
+    .sal-heading-xl { --t-family: var(--ozma-text-style-sans-heading-xl-font-family); --t-size: var(--ozma-text-style-sans-heading-xl-font-size); --t-lh: var(--ozma-text-style-sans-heading-xl-line-height); --t-ls: var(--ozma-text-style-sans-heading-xl-letter-spacing); }
+    .sal-heading-sm { --t-family: var(--ozma-text-style-sans-heading-sm-font-family); --t-size: var(--ozma-text-style-sans-heading-sm-font-size); --t-lh: var(--ozma-text-style-sans-heading-sm-line-height); --t-ls: var(--ozma-text-style-sans-heading-sm-letter-spacing); }
+    .sal-subheading { --t-family: var(--ozma-text-style-sans-subheading-md-font-family); --t-size: var(--ozma-text-style-sans-subheading-md-font-size); --t-lh: var(--ozma-text-style-sans-subheading-md-line-height); --t-ls: var(--ozma-text-style-sans-subheading-md-letter-spacing); }
+    .sal-lead       { --t-family: var(--ozma-text-style-sans-lead-text-md-font-family); --t-size: var(--ozma-text-style-sans-lead-text-md-font-size); --t-lh: var(--ozma-text-style-sans-lead-text-md-line-height); --t-ls: var(--ozma-text-style-sans-lead-text-md-letter-spacing); }
+    .sal-body       { --t-family: var(--ozma-text-style-sans-body-default-font-family); --t-size: var(--ozma-text-style-sans-body-default-font-size); --t-lh: var(--ozma-text-style-sans-body-default-line-height); --t-ls: var(--ozma-text-style-sans-body-default-letter-spacing); }
+    .sal-body-strong{ --t-family: var(--ozma-text-style-sans-body-strong-font-family); --t-size: var(--ozma-text-style-sans-body-strong-font-size); --t-lh: var(--ozma-text-style-sans-body-strong-line-height); --t-ls: var(--ozma-text-style-sans-body-strong-letter-spacing); }
+    .sal-small      { --t-family: var(--ozma-text-style-sans-body-sm-font-family); --t-size: var(--ozma-text-style-sans-body-sm-font-size); --t-lh: var(--ozma-text-style-sans-body-sm-line-height); --t-ls: var(--ozma-text-style-sans-body-sm-letter-spacing); }
+    .sal-eyebrow    { --t-family: var(--ozma-text-style-sans-eyebrow-font-family); --t-size: var(--ozma-text-style-sans-eyebrow-font-size); --t-lh: var(--ozma-text-style-sans-eyebrow-line-height); --t-ls: var(--ozma-text-style-sans-eyebrow-letter-spacing); }
+  }
+
+  /* ---------- Page shell ---------- */
+  :root { --sal-gutter: var(--spacing-core-300); --sal-margin: var(--spacing-core-300); --sal-section: var(--spacing-core-800); }
+  @media (min-width: 768px)  { :root { --sal-margin: var(--spacing-core-500); } }
+  @media (min-width: 1200px) { :root { --sal-gutter: var(--spacing-core-400); --sal-margin: var(--spacing-core-700); --sal-section: var(--spacing-core-1200); } }
 
   *, *::before, *::after { box-sizing: border-box; }
-  .sal-proto { margin: 0; padding: 8px 24px; background: #050500; color: #FFFFFF; font-size: 14px; line-height: 1.4; text-align: center; }
-  html { -webkit-text-size-adjust: 100%; }
   body {
-    margin: 0; background: var(--sal-bg); color: var(--sal-text);
-    font-family: "CR Averta", "Averta W01", "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-    font-size: 16px; line-height: 1.5; font-weight: 400; /* sans.body-default */
-    -webkit-font-smoothing: antialiased;
+    margin: 0;
+    font-family: var(--ozma-sans), system-ui, sans-serif;
+    font-size: var(--ozma-text-style-sans-body-default-font-size); line-height: 1.5;
+    color: var(--ozma-foreground-color-foreground-primary);
+    background: var(--ozma-background-color-background-primary);
   }
-  h1, h2, h3, p, ul, ol, fieldset, legend { margin: 0; padding: 0; }
-  ul, ol { list-style: none; }
-  fieldset { border: 0; min-width: 0; }
-  a { color: inherit; }
+  /* Resets skip every Ozma element, so no page rule reaches into a component */
+  :where(.sal-page :is(h1, h2, h3, p, ul, ol):not([class*="ozma"])) { margin: 0; padding: 0; }
+  :where(.sal-page :is(ul, ol):not([class*="ozma"])) { list-style: none; }
+  .sal-fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  [hidden] { display: none !important; }
+  .sal-visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-  .sal-skip { position: absolute; left: var(--sal-s-4); top: -100px; background: var(--sal-text); color: #FFFFFF;
-    padding: var(--sal-s-3) var(--sal-s-4); border-radius: var(--sal-radius-xs); z-index: 10; }
-  .sal-skip:focus { top: var(--sal-s-4); }
+  .sal-proto { margin: 0; padding: var(--spacing-core-75) var(--spacing-core-300); text-align: center;
+    background: var(--ozma-background-color-background-inverse-primary); color: var(--ozma-foreground-color-foreground-inverse-primary); }
+  .sal-skip { position: absolute; left: var(--spacing-core-200); top: -100px; z-index: 10; }
+  .sal-skip:focus-within { top: var(--spacing-core-200); }
 
-  .sal-wrap { max-width: calc(1328px + 2 * var(--sal-margin)); margin: 0 auto; padding: 0 var(--sal-margin); } /* container-max-width.narrow */
-  .sal-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--sal-gutter); }
-  .sal-grid > * { min-width: 0; }
+  .sal-wrap { max-width: calc(var(--container-max-width-narrow) + 2 * var(--sal-margin)); margin: 0 auto; padding: 0 var(--sal-margin); }
+  .sal-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--sal-gutter); }
+  .sal-grid > * { min-width: 0; grid-column: 1 / -1; }
+  @media (min-width: 768px)  { .sal-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+  @media (min-width: 1200px) { .sal-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
 
-  /* Logo placeholders: no approved logo file is available to this draft */
-  .sal-logo-slot {
-    display: inline-flex; align-items: center; justify-content: center;
-    height: 40px; padding: 0 var(--sal-s-3);           /* Primary Logo minimum 40px */
-    border: 1px dashed var(--sal-border-strong); border-radius: var(--sal-radius-xs);
-    font-size: 12px; line-height: 1.4; color: var(--sal-text-2); white-space: nowrap;
+  /* DS-GAP: header and footer, composed from tokens (Ozma has no header or footer component) */
+  .sal-header .sal-wrap { min-height: var(--sizing-1000); display: flex; align-items: center; gap: var(--spacing-core-400); }
+  .sal-nav { display: none; flex: 1; gap: var(--spacing-core-100); }
+  @media (min-width: 768px) { .sal-nav { display: flex; } .sal-header-cta { margin-left: 0; } }
+  .sal-header-cta { margin-left: auto; }
+  .sal-logo-slot { display: inline-flex; align-items: center; height: var(--sizing-500); padding: 0 var(--spacing-core-100); white-space: nowrap;
+    border: var(--shape-border-thin) dashed var(--ozma-border-color-border-strong); border-radius: var(--ozma-shape-radius-xsmall);
+    color: var(--ozma-foreground-color-foreground-secondary); }
+  .sal-logo-slot.is-mono { height: var(--sizing-300); }
+  .sal-footer { padding: var(--spacing-core-400) 0 var(--spacing-core-600); color: var(--ozma-foreground-color-foreground-secondary); }
+  .sal-footer .sal-wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--spacing-core-300); }
+
+  /* ---------- Opening: featured lab and gift form ---------- */
+  .sal-opening { padding: var(--spacing-core-500) 0 var(--sal-section); }
+  .sal-opening .sal-grid { align-items: start; row-gap: var(--spacing-core-600); }
+  .sal-claim .sal-eyebrow { margin-bottom: var(--spacing-core-200); }
+  .sal-claim .sal-lead { margin-top: var(--spacing-core-300); max-width: 34em; }
+  .sal-jump { margin-top: var(--spacing-core-300); }
+  .sal-evidence { margin-top: var(--spacing-core-400); padding: var(--spacing-core-200) var(--spacing-core-250); max-width: 34em;
+    border: var(--shape-border-thin) dashed var(--ozma-border-color-border-strong); border-radius: var(--ozma-shape-radius-small);
+    color: var(--ozma-foreground-color-foreground-secondary); }
+  .sal-tests-list li { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--spacing-core-50); padding: var(--spacing-core-200) 0; }
+  .sal-tests h2 { margin-bottom: var(--spacing-core-100); }
+  .sal-muted { color: var(--ozma-foreground-color-foreground-secondary); }
+
+  /* DS-GAP: donation form panel, composed from tokens around genuine Ozma controls */
+  .sal-give { background: var(--ozma-background-color-background-primary); border: var(--shape-border-thin) solid var(--ozma-border-color-border-subtle);
+    border-radius: var(--ozma-shape-radius-medium); padding: var(--spacing-core-300); box-shadow: var(--ozma-shadow-subtle); }
+  .sal-give-stack > * + * { margin-top: var(--spacing-core-300); }
+  .sal-give-intro { margin-top: var(--spacing-core-75); }
+  .sal-dd { position: relative; z-index: 2; } /* lifts the open Dropdown list above the controls below it */
+  .sal-legend { padding: 0; margin-bottom: var(--spacing-core-100); }
+  .sal-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-core-200) var(--spacing-core-300); }
+  .sal-options.is-amounts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sal-other { margin-top: var(--spacing-core-300); }
+  .sal-summary-line strong { font-variant-numeric: tabular-nums; }
+  .sal-disclosure { margin-top: var(--spacing-core-100); }
+
+  @media (min-width: 768px) {
+    .sal-opening { padding-top: var(--spacing-core-800); }
+    .sal-give { padding: var(--spacing-core-400); }
+    .sal-tests-list li { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--sal-gutter); }
   }
-  .sal-logo-slot.is-mono { height: 24px; font-size: 12px; } /* monogram minimum 24px */
-
-  /* Header: built from tokens, since Ozma has no header component */
-  .sal-header { border-bottom: 1px solid var(--sal-border); }
-  .sal-header .sal-wrap { height: 64px; display: flex; align-items: center; gap: var(--sal-s-8); }
-  .sal-nav { display: flex; gap: var(--sal-s-6); flex: 1; margin-left: var(--sal-s-4); }
-  .sal-nav a { display: inline-flex; align-items: center; min-height: 44px;
-    font-size: 16px; line-height: 1.4; color: var(--sal-text); text-decoration: none; } /* sans.body-compact */
-  .sal-nav a:hover { text-decoration: underline; }
-
-  /* Buttons: stand-ins for the Ozma Button (Brand tone, medium size). Radius and height to confirm. */
-  .sal-btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    min-height: 44px; padding: 0 var(--sal-s-5);
-    border-radius: var(--sal-radius-full); /* Ozma Button is pill-shaped */
-    font: inherit; font-size: 16px; font-weight: 600; line-height: 1.2;
-    text-decoration: none; white-space: nowrap; cursor: pointer; border: 2px solid transparent;
+  @media (min-width: 1200px) {
+    .sal-claim { grid-column: 1 / span 7; grid-row: 1; }
+    .sal-tests { grid-column: 1 / span 7; grid-row: 2; }
+    .sal-give-col { grid-column: 8 / span 5; grid-row: 1 / span 2; align-self: stretch; }
+    .sal-give { position: sticky; top: var(--spacing-core-300); }
+    .sal-jump { display: none; }
   }
-  .sal-btn-primary { background: var(--sal-brand); color: #FFFFFF; }
-  .sal-btn-primary:hover { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.16); } /* state hover overlay; Ozma's image shows a darker green */
-  .sal-btn-secondary { background: transparent; color: var(--sal-brand); border: 1px solid var(--sal-brand); } /* 1px outline, per Ozma's Button images */
-  .sal-btn-secondary:hover { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.08); }
-  .sal-btn-block { width: 100%; }
 
-  /* Focus: Ozma's images show a 2px brand-green ring offset about 2px that follows the control's shape */
-  a:focus-visible, button:focus-visible, .sal-radio input:focus-visible { outline: 2px solid var(--sal-focus); outline-offset: 2px; }
-  .sal-link:focus-visible, .sal-nav a:focus-visible { border-radius: var(--sal-radius-xs); }
+  /* ---------- Sections ---------- */
+  .sal-section { padding: var(--sal-section) 0; }
+  .sal-section-head { margin-bottom: var(--spacing-core-600); }
+  .sal-section-head .sal-lead { margin-top: var(--spacing-core-200); max-width: 34em; }
+  @media (min-width: 1200px) { .sal-section-head { grid-column: 1 / span 7; } }
 
-  .sal-link:hover { text-decoration: none; }
-  /* Ozma Text Link, Strong tone (the default): primary text, Regular weight, underlined. Hover drops the underline. */
-  .sal-link { color: var(--sal-text); font-weight: 400; text-decoration: underline; text-underline-offset: 3px;
-    display: inline-flex; align-items: center; min-height: 44px; }
+  .sal-labs { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--sal-gutter); }
+  .sal-lab { display: flex; flex-direction: column; padding: var(--spacing-core-300) 0 var(--spacing-core-400); min-width: 0; }
+  .sal-lab > p { margin-top: var(--spacing-core-100); }
+  .sal-lab ul { margin-top: var(--spacing-core-200); }
+  .sal-lab li { padding: var(--spacing-core-50) 0; }
+  .sal-lab-action { margin-top: auto; padding-top: var(--spacing-core-200); }
+  @media (min-width: 768px)  { .sal-labs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1200px) { .sal-labs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-  /* Type styles */
-  .sal-eyebrow { font-size: 14px; line-height: 1.4; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--sal-text-2); } /* sans.eyebrow */
-  .sal-display { font-size: 64px; line-height: 1.1; font-weight: 700; letter-spacing: -0.5px; text-wrap: balance; } /* sans.display-lg */
-  .sal-heading-xl { font-size: 56px; line-height: 1.1; font-weight: 600; letter-spacing: -0.5px; text-wrap: balance; } /* sans.heading-xl */
-  .sal-heading-sm { font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -0.2px; } /* sans.heading-xs/sm */
-  .sal-subheading { font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -0.2px; } /* sans.subheading-md */
-  .sal-lead { font-size: 20px; line-height: 1.4; color: var(--sal-text-2); } /* sans.lead-text-md */
-  .sal-small { font-size: 14px; line-height: 1.4; } /* sans.body-sm */
+  .sal-steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spacing-core-400) var(--sal-gutter); }
+  .sal-step p { margin-top: var(--spacing-core-100); max-width: 30em; }
+  .sal-step .sal-subheading { margin-top: var(--spacing-core-300); }
+  @media (min-width: 768px) { .sal-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-  /* Opening: the featured lab and the gift form */
-  .sal-opening { padding: var(--sal-s-16) 0 var(--sal-section); }
-  .sal-opening .sal-grid { align-items: start; }
-  .sal-claim { grid-column: 1 / span 7; grid-row: 1; }
-  .sal-tests { grid-column: 1 / span 7; grid-row: 2; margin-top: var(--sal-s-12); }
-  .sal-give-col { grid-column: 8 / span 5; grid-row: 1 / span 2; align-self: stretch; }
-  .sal-claim .sal-eyebrow { margin-bottom: var(--sal-s-4); }
-  .sal-claim .sal-lead { margin-top: var(--sal-s-6); max-width: 34em; }
-  .sal-jump { display: none; }
-
-  /* Evidence placeholder: the canvas requires one sourced proof in the first viewport */
-  .sal-evidence {
-    margin-top: var(--sal-s-8); padding: var(--sal-s-4) var(--sal-s-5);
-    border: 1px dashed var(--sal-border-strong); border-radius: var(--sal-radius-sm);
-    max-width: 34em; color: var(--sal-text-2);
-  }
-  .sal-evidence strong { color: var(--sal-text); font-weight: 600; }
-
-  .sal-tests h2 { padding-bottom: var(--sal-s-3); border-bottom: 1px solid var(--sal-border); }
-  .sal-tests li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--sal-gutter);
-    padding: var(--sal-s-4) 0; border-bottom: 1px solid var(--sal-border); }
-  .sal-tests .sal-test-name { font-weight: 600; }
-  .sal-tests .sal-test-detail { color: var(--sal-text-2); }
-
-  /* Gift form: Ozma Dropdown, Radio Button, Text Field, Button, and Inline Alert stand-ins */
-  .sal-give {
-    position: sticky; top: var(--sal-s-6);
-    background: var(--sal-bg-2); border: 1px solid var(--sal-border); border-radius: var(--sal-radius-md);
-    padding: var(--sal-s-8);
-  }
-  .sal-give > * + * { margin-top: var(--sal-s-6); }
-  .sal-give-intro { margin-top: var(--sal-s-2) !important; color: var(--sal-text-2); }
-  .sal-label, .sal-give legend { display: block; font-size: 16px; line-height: 1.4; font-weight: 600; margin-bottom: var(--sal-s-2); }
-  /* Ozma Text Field and Dropdown: outlined box, 4px corners, label floating in a notch of the top border */
-  .sal-field { position: relative; margin-top: var(--sal-s-2); }
-  .sal-field > .sal-label { position: absolute; top: -9px; left: var(--sal-s-3); margin: 0; padding: 0 var(--sal-s-1);
-    font-size: 12px; line-height: 16px; font-weight: 400; color: var(--sal-text-2);
-    background: linear-gradient(var(--sal-bg-2) 50%, var(--sal-bg) 50%); z-index: 1; }
-  .sal-select, .sal-input {
-    width: 100%; min-height: 56px; font: inherit; font-size: 16px; color: var(--sal-text);
-    background: var(--sal-bg); border: 1px solid var(--sal-border-strong); border-radius: var(--sal-radius-xs);
-    padding: 0 var(--sal-s-4);
-  }
-  .sal-select:hover, .sal-input:hover { background: var(--sal-hover); }
-  .sal-select:focus-visible, .sal-input:focus-visible { outline: none; border: 2px solid var(--sal-focus); padding: 0 calc(var(--sal-s-4) - 1px); }
-  .sal-field:focus-within > .sal-label { color: var(--sal-focus); }
-  .sal-radios { display: grid; gap: 0 var(--sal-s-4); }
-  .sal-radios.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sal-radios.is-amounts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .sal-radio { display: flex; align-items: center; gap: var(--sal-s-3); min-height: 44px; cursor: pointer; font-variant-numeric: tabular-nums; }
-  /* Ozma Radio Button: selected is a thick brand-green ring around a white center */
-  .sal-radio input { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; margin: 0; flex: none;
-    border: 2px solid var(--sal-border-strong); border-radius: 50%; background: var(--sal-bg); }
-  .sal-radio input:checked { border: 6px solid var(--sal-brand); }
-  .sal-radio:hover input:not(:checked) { background: var(--sal-hover); }
-  .sal-other { margin-top: var(--sal-s-3); }
-  .sal-other[hidden] { display: none; }
-  .sal-support { margin-top: var(--sal-s-2); font-size: 14px; line-height: 1.4; color: var(--sal-text-2); }
-  .sal-input[aria-invalid="true"] { border: 2px solid var(--sal-error); padding: 0 calc(var(--sal-s-4) - 1px); }
-  .sal-field:has([aria-invalid="true"]) > .sal-label { color: var(--sal-error); }
-  /* Error text sits directly below the field and starts with a circled alert icon */
-  .sal-error-msg { margin-top: var(--sal-s-2); font-size: 14px; line-height: 1.4; color: var(--sal-error); display: flex; gap: var(--sal-s-2); align-items: flex-start; }
-  .sal-error-msg::before { content: "!"; flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-top: 1px;
-    border: 1.5px solid currentColor; border-radius: 50%; font-size: 11px; font-weight: 700; line-height: 1; }
-  .sal-error-msg:empty { display: none; }
-
-  .sal-summary { padding-top: var(--sal-s-6); border-top: 1px solid var(--sal-border); }
-  .sal-summary-line strong { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .sal-summary .sal-btn { margin-top: var(--sal-s-4); }
-  .sal-disclosure { margin-top: var(--sal-s-3); font-size: 14px; line-height: 1.4; color: var(--sal-text-2); }
-
-  .sal-alert { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--sal-s-3);
-    margin-top: var(--sal-s-4); padding: var(--sal-s-4); border-radius: var(--sal-radius-sm);
-    background: var(--sal-bg); border: 1px solid var(--sal-border-strong); }
-  .sal-alert[hidden] { display: none; }
-  .sal-alert svg { width: 24px; height: 24px; }
-  .sal-alert-title { font-weight: 600; }
-  .sal-alert svg { color: var(--sal-text-2); } /* Information variant: gray border and icon, black headline and body */
-  .sal-alert-body { margin-top: var(--sal-s-1); font-size: 14px; line-height: 1.4; color: var(--sal-text); }
-
-  /* Sections */
-  .sal-section { padding: var(--sal-section) 0; border-top: 1px solid var(--sal-border); }
-  .sal-section-head { grid-column: 1 / span 7; margin-bottom: var(--sal-s-12); }
-  .sal-section-head .sal-lead { margin-top: var(--sal-s-4); max-width: 34em; }
-
-  /* Other labs: ruled grid, no cards */
-  .sal-labs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--sal-border); }
-  .sal-lab { display: flex; flex-direction: column; padding: var(--sal-s-6) var(--sal-gutter) 0 0; min-width: 0; }
-  .sal-lab + .sal-lab { border-left: 1px solid var(--sal-border); padding-left: var(--sal-gutter); }
-  .sal-lab p { margin-top: var(--sal-s-3); color: var(--sal-text-2); }
-  .sal-lab ul { margin-top: var(--sal-s-4); }
-  .sal-lab li { font-size: 14px; line-height: 1.4; padding: var(--sal-s-1) 0; }
-  .sal-lab .sal-lab-action { margin-top: auto; padding-top: var(--sal-s-4); }
-
-  /* How a gift is used */
-  .sal-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--sal-gutter); }
-  .sal-step { padding-top: var(--sal-s-6); border-top: 2px solid var(--sal-text); min-width: 0; }
-  .sal-step + .sal-step { border-top-color: var(--sal-border); }
-  .sal-step p { margin-top: var(--sal-s-3); color: var(--sal-text-2); max-width: 30em; }
-
-  /* Closing */
-  .sal-closing .sal-grid { align-items: end; row-gap: var(--sal-s-8); }
+  .sal-closing .sal-grid { align-items: end; row-gap: var(--spacing-core-400); }
   .sal-closing .sal-section-head { margin-bottom: 0; }
-  .sal-closing-actions { grid-column: 8 / span 5; display: flex; gap: var(--sal-s-3); flex-wrap: wrap; justify-content: flex-end; }
+  @media (min-width: 1200px) { .sal-closing-actions { grid-column: 8 / span 5; } }
 
-  .sal-footer { border-top: 1px solid var(--sal-border); padding: var(--sal-s-8) 0 var(--sal-s-12); }
-  .sal-footer .sal-wrap { display: flex; justify-content: space-between; align-items: center; gap: var(--sal-s-6); flex-wrap: wrap;
-    font-size: 14px; line-height: 1.4; color: var(--sal-text-2); }
-
-  .sal-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-
-  /* Medium preset: 8 columns, 40px margins, 24px gutters */
-  @media (max-width: 1199px) {
-    :root { --sal-gutter: 24px; --sal-margin: 40px; }
-    .sal-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-    .sal-claim, .sal-tests, .sal-give-col, .sal-section-head, .sal-closing-actions { grid-column: 1 / -1; grid-row: auto; }
-    .sal-give-col { margin-top: var(--sal-s-10); }
-    .sal-tests { margin-top: var(--sal-s-12); }
-    .sal-give { position: static; }
-    .sal-jump { display: inline-flex; margin-top: var(--sal-s-6); }
-    .sal-closing-actions { justify-content: flex-start; }
-    .sal-labs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .sal-lab { padding-bottom: var(--sal-s-8); }
-    .sal-lab:nth-child(odd) { border-left: 0; padding-left: 0; }
-    .sal-lab:nth-child(n+3) { border-top: 1px solid var(--sal-border); }
-  }
-  /* Small preset: 4 columns, 24px margins, 24px gutters; Mobile type mode */
-  @media (max-width: 767px) {
-    :root { --sal-margin: 24px; --sal-section: 64px; }
-    .sal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .sal-nav { display: none; }
-    .sal-header .sal-wrap { justify-content: space-between; }
-    .sal-opening { padding-top: var(--sal-s-10); }
-    .sal-display { font-size: 48px; }      /* sans.mobile.display-lg */
-    .sal-heading-xl { font-size: 40px; }   /* sans.mobile.heading-xl */
-    .sal-heading-sm { font-size: 24px; }
-    .sal-lead { font-size: 18px; }         /* sans.mobile.lead-text-md */
-    .sal-tests li { grid-template-columns: minmax(0, 1fr); row-gap: var(--sal-s-1); }
-    .sal-give { padding: var(--sal-s-6); }
-    .sal-labs { grid-template-columns: minmax(0, 1fr); }
-    .sal-lab, .sal-lab + .sal-lab { border-left: 0; padding: var(--sal-s-6) 0 var(--sal-s-8); }
-    .sal-lab + .sal-lab { border-top: 1px solid var(--sal-border); }
-    .sal-steps { grid-template-columns: minmax(0, 1fr); row-gap: var(--sal-s-8); }
-    .sal-closing-actions .sal-btn, .sal-jump { width: 100%; }
-    .sal-opening { padding-top: var(--sal-s-8); }
-  }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 </style>
 </head>
 <body>
-<a class="sal-skip" href="#main">Skip to Content</a>
-<p class="sal-proto" role="note">Design prototype for internal review. This is not a live page, and it does not collect gifts.</p>
+<div class="sal-skip"><a class="ozma_text-link ozma_text-link--medium ozma_text-link--strong ozma_text-link--as-link ozma_text-link-underline" href="#main"><span class="ozma_text-link-text">Skip to Content</span></a></div>
+<p class="sal-proto sal-small" role="note">Design prototype for internal review. This is not a live page, and it does not collect gifts.</p>
 
+<div class="sal-page">
+<!-- DS-GAP: global header, composed from tokens -->
 <header class="sal-header">
   <div class="sal-wrap">
-    <span class="sal-logo-slot" role="img" aria-label="Consumer Reports logo placeholder">CR Primary Logo</span>
+    <span class="sal-logo-slot sal-small" role="img" aria-label="Consumer Reports logo placeholder">CR Primary Logo</span>
     <nav class="sal-nav" aria-label="Main">
-      <a href="#featured">Auto Test Center</a>
-      <a href="#labs">Our Labs</a>
-      <a href="#how">How Gifts Are Used</a>
+      <a class="ozma_text-link ozma_text-link--medium ozma_text-link--strong ozma_text-link--as-link ozma_text-link-nounderline" href="#featured"><span class="ozma_text-link-text">Auto Test Center</span></a>
+      <a class="ozma_text-link ozma_text-link--medium ozma_text-link--strong ozma_text-link--as-link ozma_text-link-nounderline" href="#labs"><span class="ozma_text-link-text">Our Labs</span></a>
+      <a class="ozma_text-link ozma_text-link--medium ozma_text-link--strong ozma_text-link--as-link ozma_text-link-nounderline" href="#how"><span class="ozma_text-link-text">How Gifts Are Used</span></a>
     </nav>
-    <a class="sal-btn sal-btn-secondary" href="#give">Donate</a>
+    <a class="ozma__button ozma__button--secondary ozma__button--small ozma__button--brand sal-header-cta" href="#give"><span class="ozma__button-text">Donate</span></a>
   </div>
 </header>
+<div class="ozma__divider ozma__divider--subtle ozma__divider--horizontal"></div>
 
 <main id="main">
 
@@ -290,68 +184,80 @@
         <p class="sal-eyebrow">Featured Lab</p>
         <h1 class="sal-display" id="featured-title">Sponsor the Auto Test Center</h1>
         <p class="sal-lead">We buy every car we test, just like you would, then drive it on our test track and on public roads. Your gift pays for that testing, so you can choose your next car with confidence.</p>
-        <a class="sal-btn sal-btn-primary sal-jump" href="#give">Make a Gift</a>
-        <div class="sal-evidence">
+        <div class="sal-jump">
+          <a class="ozma__button ozma__button--primary ozma__button--large ozma__button--brand" href="#give"><span class="ozma__button-text">Make a Gift</span></a>
+        </div>
+        <div class="sal-evidence sal-body">
           <p><strong>Add one sourced result here.</strong> One finding from the Auto Test Center, with its source and date, supplied by the Fundraising team.</p>
         </div>
       </div>
 
       <div class="sal-give-col">
-        <form class="sal-give" id="give" novalidate aria-labelledby="give-title">
+        <form class="sal-give sal-give-stack" id="give" novalidate aria-labelledby="give-title">
           <div>
             <h2 class="sal-heading-sm" id="give-title">Please Make a Gift</h2>
-            <p class="sal-give-intro">Your gift stays with the lab you choose.</p>
+            <p class="sal-body sal-muted sal-give-intro">Your gift stays with the lab you choose.</p>
           </div>
 
-          <div>
-            <div class="sal-field">
-            <label class="sal-label" for="lab">Lab</label>
-            <select class="sal-select" id="lab" name="lab">
-              <option value="auto" selected>Auto Test Center</option>
-              <option value="food">Food Safety</option>
-              <option value="baby">Baby Products</option>
-              <option value="digital">Digital Security</option>
-              <option value="electronics">Electronics</option>
-            </select>
+          <div class="sal-dd">
+          <div class="ozma__dropdown" data-ozma-dropdown id="lab">
+            <div class="ozma__dropdown-select">
+              <button type="button" aria-haspopup="listbox" class="ozma__dropdown-control ozma__dropdown-control--selected" aria-expanded="false" aria-labelledby="lab-helper lab-value">
+                <span class="ozma__dropdown-value" id="lab-value">Auto Test Center</span>
+                <span class="ozma-icon ozma-icon-chevron_down_s" aria-hidden="true" style="--icon-color: currentColor; --icon-size: var(--ozma-font-size-200);"></span>
+              </button>
+              <span class="ozma__dropdown-helper" id="lab-helper">Lab</span>
+              <ul role="listbox" class="ozma__dropdown-list" aria-labelledby="lab-helper">
+                <li role="option" tabindex="-1" class="ozma__dropdown-option ozma__dropdown-option--selected" aria-selected="true" data-value="auto"><p class="ozma__dropdown-option-text">Auto Test Center</p></li>
+                <li role="option" tabindex="-1" class="ozma__dropdown-option" aria-selected="false" data-value="food"><p class="ozma__dropdown-option-text">Food Safety</p></li>
+                <li role="option" tabindex="-1" class="ozma__dropdown-option" aria-selected="false" data-value="baby"><p class="ozma__dropdown-option-text">Baby Products</p></li>
+                <li role="option" tabindex="-1" class="ozma__dropdown-option" aria-selected="false" data-value="digital"><p class="ozma__dropdown-option-text">Digital Security</p></li>
+                <li role="option" tabindex="-1" class="ozma__dropdown-option" aria-selected="false" data-value="electronics"><p class="ozma__dropdown-option-text">Electronics</p></li>
+              </ul>
             </div>
           </div>
+          </div>
 
-          <fieldset>
-            <legend>How Often</legend>
-            <div class="sal-radios is-2">
-              <label class="sal-radio"><input type="radio" name="frequency" value="once" checked> One Time</label>
-              <label class="sal-radio"><input type="radio" name="frequency" value="monthly"> Monthly</label>
+          <fieldset class="sal-fieldset">
+            <legend class="sal-legend sal-body-strong">How Often</legend>
+            <div class="sal-options">
+              <div class="ozma__radio ozma__radio--medium"><label class="ozma__radio-item" for="freq-once"><input type="radio" class="ozma__radio-control" id="freq-once" name="frequency" value="once" checked><span class="ozma__radio-label-text">One Time</span></label></div>
+              <div class="ozma__radio ozma__radio--medium"><label class="ozma__radio-item" for="freq-monthly"><input type="radio" class="ozma__radio-control" id="freq-monthly" name="frequency" value="monthly"><span class="ozma__radio-label-text">Monthly</span></label></div>
             </div>
           </fieldset>
 
-          <fieldset>
-            <legend>Amount</legend>
-            <div class="sal-radios is-amounts">
-              <label class="sal-radio"><input type="radio" name="amount" value="25"> $25</label>
-              <label class="sal-radio"><input type="radio" name="amount" value="50"> $50</label>
-              <label class="sal-radio"><input type="radio" name="amount" value="100" checked> $100</label>
-              <label class="sal-radio"><input type="radio" name="amount" value="250"> $250</label>
-              <label class="sal-radio"><input type="radio" name="amount" value="other"> Other</label>
+          <fieldset class="sal-fieldset">
+            <legend class="sal-legend sal-body-strong">Amount</legend>
+            <div class="sal-options is-amounts">
+              <div class="ozma__radio ozma__radio--medium"><label class="ozma__radio-item" for="amt-25"><input type="radio" class="ozma__radio-control" id="amt-25" name="amount" value="25"><span class="ozma__radio-label-text">$25</span></label></div>
+              <div class="ozma__radio ozma__radio--medium"><label class="ozma__radio-item" for="amt-50"><input type="radio" class="ozma__radio-control" id="amt-50" name="amount" value="50"><span class="ozma__radio-label-text">$50</span></label></div>
+              <div class="ozma__radio ozma__radio--medium"><label class="ozma__radio-item" for="amt-100"><input type="radio" class="ozma__radio-control" id="amt-100" name="amount" value="100" checked><span class="ozma__radio-label-text">$100</span></label></div>
+              <div class="ozma__radio ozma__radio--medium"><label class="ozma__radio-item" for="amt-250"><input type="radio" class="ozma__radio-control" id="amt-250" name="amount" value="250"><span class="ozma__radio-label-text">$250</span></label></div>
+              <div class="ozma__radio ozma__radio--medium"><label class="ozma__radio-item" for="amt-other"><input type="radio" class="ozma__radio-control" id="amt-other" name="amount" value="other"><span class="ozma__radio-label-text">Other</span></label></div>
             </div>
             <div class="sal-other" id="other-wrap" hidden>
-              <div class="sal-field">
-              <label class="sal-label" for="other">Other Amount in Dollars</label>
-              <input class="sal-input" id="other" name="other" type="number" inputmode="decimal" min="1" step="1" aria-describedby="other-support other-error">
+              <div class="ozma__textfield" id="other-field">
+                <div role="group" class="ozma__textfield-field">
+                  <label class="ozma__textfield-label" for="other" id="other-label"><span class="ozma__textfield-label-text">Other Amount in Dollars</span></label>
+                  <input type="text" inputmode="decimal" id="other" class="ozma__textfield-input" name="other" placeholder="" aria-invalid="false" aria-describedby="other-support">
+                </div>
+                <p id="other-support" class="ozma__textfield-support-content">Enter a whole-dollar amount of $1 or more.</p>
               </div>
-              <p class="sal-support" id="other-support">Enter a whole-dollar amount of $1 or more.</p>
-              <p class="sal-error-msg" id="other-error" aria-live="polite"></p>
             </div>
           </fieldset>
 
-          <div class="sal-summary">
-            <p class="sal-summary-line" id="summary" aria-live="polite">Your one-time gift of <strong>$100</strong> goes to the <strong>Auto Test Center</strong>.</p>
-            <button class="sal-btn sal-btn-primary sal-btn-block" type="submit" id="submit">Give $100</button>
-            <p class="sal-disclosure">[Tax-deductibility, recurring-billing, and privacy text supplied by the Fundraising team goes here.]</p>
-            <div class="sal-alert" id="alert" hidden>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-              <div>
-                <p class="sal-alert-title">Checkout Is Not Connected</p>
-                <p class="sal-alert-body">This is a draft page. In production, this step opens secure checkout for your gift.</p>
+          <div>
+            <div class="ozma__divider ozma__divider--subtle ozma__divider--horizontal"></div>
+            <p class="sal-body sal-summary-line" id="summary" aria-live="polite" style="margin-top: var(--spacing-core-300);">Your one-time gift of <strong>$100</strong> goes to <strong>Auto Test Center</strong>.</p>
+            <div style="margin-top: var(--spacing-core-200);">
+              <button class="ozma__button ozma__button--primary ozma__button--large ozma__button--brand ozma__button--full-width" type="submit"><span class="ozma__button-text" id="submit-text">Give $100</span></button>
+            </div>
+            <p class="sal-small sal-muted sal-disclosure">Tax-deductibility, recurring-billing, and privacy text from the Fundraising team goes here.</p>
+            <div class="ozma__inline-alert ozma__inline-alert--information" id="alert" role="status" hidden style="margin-top: var(--spacing-core-200);">
+              <span class="ozma__inline-alert-icon"><span class="ozma-icon ozma-icon-info" aria-hidden="true" style="--icon-color: var(--ozma-neutral-color-neutral-600); --icon-size: var(--ozma-font-size-200);"></span></span>
+              <div class="ozma__inline-alert-content">
+                <span class="ozma__inline-alert-title">Checkout Is Not Connected</span>
+                <span class="ozma__inline-alert-message">This is a draft page. In production, this step opens secure checkout for your gift.</span>
               </div>
             </div>
           </div>
@@ -360,16 +266,19 @@
 
       <div class="sal-tests">
         <h2 class="sal-subheading">What the Auto Test Center Tests</h2>
-        <ul>
-          <li><span class="sal-test-name">Braking and Emergency Handling</span><span class="sal-test-detail">How far a car takes to stop on wet and dry pavement, and how it holds a sudden lane change.</span></li>
-          <li><span class="sal-test-name">Crash-Avoidance Systems</span><span class="sal-test-detail">How well automatic braking, lane keeping, and blind-spot warnings do their job.</span></li>
-          <li><span class="sal-test-name">Fuel Economy and EV Range</span><span class="sal-test-detail">Real-world miles per gallon and miles per charge, measured on a set route.</span></li>
-          <li><span class="sal-test-name">Comfort and Controls</span><span class="sal-test-detail">Ride quality, cabin noise, seat comfort, and how easy the controls are to use.</span></li>
+        <div class="ozma__divider ozma__divider--subtle ozma__divider--horizontal"></div>
+        <ul class="sal-tests-list">
+          <li><span class="sal-body-strong">Braking and Emergency Handling</span><span class="sal-body sal-muted">How far a car takes to stop on wet and dry pavement, and how it holds a sudden lane change.</span></li>
+          <li><span class="sal-body-strong">Crash-Avoidance Systems</span><span class="sal-body sal-muted">How well automatic braking, lane keeping, and blind-spot warnings do their job.</span></li>
+          <li><span class="sal-body-strong">Fuel Economy and EV Range</span><span class="sal-body sal-muted">Real-world miles per gallon and miles per charge, measured on a set route.</span></li>
+          <li><span class="sal-body-strong">Comfort and Controls</span><span class="sal-body sal-muted">Ride quality, cabin noise, seat comfort, and how easy the controls are to use.</span></li>
         </ul>
+        <div class="ozma__divider ozma__divider--subtle ozma__divider--horizontal"></div>
       </div>
     </div>
   </section>
 
+  <div class="ozma__divider ozma__divider--subtle ozma__divider--horizontal"></div>
   <section class="sal-section" id="labs" aria-labelledby="labs-title">
     <div class="sal-wrap">
       <div class="sal-grid">
@@ -378,51 +287,11 @@
           <p class="sal-lead">Each lab runs its own tests on its own budget, so your gift goes exactly where you choose.</p>
         </div>
       </div>
-      <ul class="sal-labs">
-        <li class="sal-lab">
-          <h3 class="sal-subheading">Food Safety</h3>
-          <p>Tests groceries and packaged foods for contaminants you can’t see or taste.</p>
-          <ul>
-            <li>Heavy metals in baby food and spices</li>
-            <li>Bacteria in meat and poultry</li>
-            <li>Pesticide residue on produce</li>
-          </ul>
-          <div class="sal-lab-action"><a class="sal-link" href="#give" data-lab="food">Sponsor Food Safety</a></div>
-        </li>
-        <li class="sal-lab">
-          <h3 class="sal-subheading">Baby Products</h3>
-          <p>Tests the gear babies sleep in, ride in, and sit in against known injury risks.</p>
-          <ul>
-            <li>Car seat crash performance</li>
-            <li>Crib and bassinet safety</li>
-            <li>Stroller and high chair stability</li>
-          </ul>
-          <div class="sal-lab-action"><a class="sal-link" href="#give" data-lab="baby">Sponsor Baby Products</a></div>
-        </li>
-        <li class="sal-lab">
-          <h3 class="sal-subheading">Digital Security</h3>
-          <p>Checks how apps, smart devices, and online services protect your data and accounts.</p>
-          <ul>
-            <li>Data collection and sharing</li>
-            <li>Account and password protection</li>
-            <li>Smart home device security</li>
-          </ul>
-          <div class="sal-lab-action"><a class="sal-link" href="#give" data-lab="digital">Sponsor Digital Security</a></div>
-        </li>
-        <li class="sal-lab">
-          <h3 class="sal-subheading">Electronics</h3>
-          <p>Tests the devices you use every day for performance and how long they last.</p>
-          <ul>
-            <li>TV picture and sound quality</li>
-            <li>Phone and laptop battery life</li>
-            <li>Headphone sound and comfort</li>
-          </ul>
-          <div class="sal-lab-action"><a class="sal-link" href="#give" data-lab="electronics">Sponsor Electronics</a></div>
-        </li>
-      </ul>
+      <ul class="sal-labs" id="lab-list"></ul>
     </div>
   </section>
 
+  <div class="ozma__divider ozma__divider--subtle ozma__divider--horizontal"></div>
   <section class="sal-section" id="how" aria-labelledby="how-title">
     <div class="sal-wrap">
       <div class="sal-grid">
@@ -432,107 +301,168 @@
         </div>
       </div>
       <ol class="sal-steps">
-        <li class="sal-step">
-          <h3 class="sal-subheading">We Buy the Product</h3>
-          <p>We buy what we test at retail, so we test the same item you’d bring home.</p>
-        </li>
-        <li class="sal-step">
-          <h3 class="sal-subheading">Our Engineers Test It</h3>
-          <p>Each lab runs the same tests on every product in a category, so results compare fairly.</p>
-        </li>
-        <li class="sal-step">
-          <h3 class="sal-subheading">We Share the Results</h3>
-          <p>We publish what we find, so you can shop with confidence.</p>
-        </li>
+        <li class="sal-step"><div class="ozma__divider ozma__divider--strong ozma__divider--horizontal"></div><h3 class="sal-subheading">We Buy the Product</h3><p class="sal-body sal-muted">We buy what we test at retail, so we test the same item you’d bring home.</p></li>
+        <li class="sal-step"><div class="ozma__divider ozma__divider--subtle ozma__divider--horizontal"></div><h3 class="sal-subheading">Our Engineers Test It</h3><p class="sal-body sal-muted">Each lab runs the same tests on every product in a category, so results compare fairly.</p></li>
+        <li class="sal-step"><div class="ozma__divider ozma__divider--subtle ozma__divider--horizontal"></div><h3 class="sal-subheading">We Share the Results</h3><p class="sal-body sal-muted">We publish what we find, so you can shop with confidence.</p></li>
       </ol>
     </div>
   </section>
 
+  <div class="ozma__divider ozma__divider--subtle ozma__divider--horizontal"></div>
   <section class="sal-section sal-closing" aria-labelledby="closing-title">
     <div class="sal-wrap sal-grid">
       <div class="sal-section-head">
         <h2 class="sal-heading-xl" id="closing-title">Choose a Lab and Fund Its Next Test</h2>
       </div>
       <div class="sal-closing-actions">
-        <a class="sal-btn sal-btn-primary" href="#give" data-lab="auto">Make a Gift</a>
-        <a class="sal-btn sal-btn-secondary" href="#labs">Compare Labs</a>
+        <div class="ozma__button-group ozma__button-group--horizontal ozma__button-group-align--left" role="group" aria-label="Closing actions">
+          <a class="ozma__button ozma__button--primary ozma__button--large ozma__button--brand" href="#give" data-lab="auto"><span class="ozma__button-text">Make a Gift</span></a>
+          <a class="ozma__button ozma__button--secondary ozma__button--large ozma__button--brand" href="#labs"><span class="ozma__button-text">Compare Labs</span></a>
+        </div>
       </div>
     </div>
   </section>
 
 </main>
 
-<footer class="sal-footer">
+<div class="ozma__divider ozma__divider--subtle ozma__divider--horizontal"></div>
+<!-- DS-GAP: global footer, composed from tokens -->
+<footer class="sal-footer sal-small">
   <div class="sal-wrap">
     <span class="sal-logo-slot is-mono" role="img" aria-label="Consumer Reports monogram placeholder">CR Monogram</span>
-    <span>Draft built with cr-design.md. Lab details, evidence, and disclosures are placeholders for review.</span>
+    <span>Draft built with cr-design.md on Ozma 4.2.0. Lab details, evidence, and disclosures are placeholders for review.</span>
   </div>
 </footer>
+</div>
 
 <script>
-(function () {
-  var form = document.getElementById('give');
-  var labSelect = document.getElementById('lab');
-  var otherWrap = document.getElementById('other-wrap');
-  var otherInput = document.getElementById('other');
-  var otherError = document.getElementById('other-error');
-  var summary = document.getElementById('summary');
-  var submit = document.getElementById('submit');
-  var alertBox = document.getElementById('alert');
-  var lastValid = 100;
+{
+  const LABS = [
+    { id: 'food', name: 'Food Safety', text: 'Tests groceries and packaged foods for contaminants you can’t see or taste.', items: ['Heavy metals in baby food and spices', 'Bacteria in meat and poultry', 'Pesticide residue on produce'] },
+    { id: 'baby', name: 'Baby Products', text: 'Tests the gear babies sleep in, ride in, and sit in against known injury risks.', items: ['Car seat crash performance', 'Crib and bassinet safety', 'Stroller and high chair stability'] },
+    { id: 'digital', name: 'Digital Security', text: 'Checks how apps, smart devices, and online services protect your data and accounts.', items: ['Data collection and sharing', 'Account and password protection', 'Smart home device security'] },
+    { id: 'electronics', name: 'Electronics', text: 'Tests the devices you use every day for performance and how long they last.', items: ['TV picture and sound quality', 'Phone and laptop battery life', 'Headphone sound and comfort'] }
+  ];
+  const list = document.getElementById('lab-list');
+  list.innerHTML = LABS.map(l => `
+    <li class="sal-lab">
+      <div class="ozma__divider ozma__divider--subtle ozma__divider--horizontal"></div>
+      <h3 class="sal-subheading" style="margin-top: var(--spacing-core-300);">${l.name}</h3>
+      <p class="sal-body sal-muted">${l.text}</p>
+      <ul>${l.items.map(i => `<li class="sal-small">${i}</li>`).join('')}</ul>
+      <div class="sal-lab-action">
+        <a class="ozma_text-link ozma_text-link--medium ozma_text-link--strong ozma_text-link--as-link ozma_text-link-underline" href="#give" data-lab="${l.id}"><span class="ozma_text-link-text">Sponsor ${l.name}</span></a>
+      </div>
+    </li>`).join('');
 
-  function checked(name) { var el = form.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : null; }
-  function labName() { return labSelect.options[labSelect.selectedIndex].text; }
-  function format(n) { return '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 }); }
-  function amount() {
-    var c = checked('amount');
+  /* Dropdown: state classes and ARIA from the kit's Dropdown recipe (Ozma's Svelte bundle cannot run from the CDN) */
+  const dd = document.getElementById('lab');
+  const ddControl = dd.querySelector('.ozma__dropdown-control');
+  const ddList = dd.querySelector('.ozma__dropdown-list');
+  const ddValue = dd.querySelector('.ozma__dropdown-value');
+  const ddIcon = ddControl.querySelector('.ozma-icon');
+  const ddOptions = Array.from(dd.querySelectorAll('.ozma__dropdown-option'));
+  let labId = 'auto';
+  const ddOpen = () => {
+    ddControl.classList.add('ozma__dropdown-control--opened'); ddList.classList.add('ozma__dropdown-list--opened');
+    ddControl.setAttribute('aria-expanded', 'true'); ddIcon.className = ddIcon.className.replace('chevron_down_s', 'chevron_up_s');
+    (dd.querySelector('.ozma__dropdown-option--selected') || ddOptions[0]).focus();
+  };
+  const ddClose = (focus) => {
+    ddControl.classList.remove('ozma__dropdown-control--opened'); ddList.classList.remove('ozma__dropdown-list--opened');
+    ddControl.setAttribute('aria-expanded', 'false'); ddIcon.className = ddIcon.className.replace('chevron_up_s', 'chevron_down_s');
+    if (focus) ddControl.focus();
+  };
+  const ddSelect = (opt, focus) => {
+    ddOptions.forEach(o => { o.classList.remove('ozma__dropdown-option--selected'); o.setAttribute('aria-selected', 'false'); });
+    opt.classList.add('ozma__dropdown-option--selected'); opt.setAttribute('aria-selected', 'true');
+    ddValue.textContent = opt.textContent.trim(); labId = opt.dataset.value;
+    ddClose(focus); render();
+  };
+  ddControl.addEventListener('click', () => ddControl.classList.contains('ozma__dropdown-control--opened') ? ddClose(false) : ddOpen());
+  ddOptions.forEach(o => o.addEventListener('click', () => ddSelect(o, true)));
+  dd.addEventListener('keydown', e => {
+    const open = ddControl.classList.contains('ozma__dropdown-control--opened');
+    if (e.key === 'Escape' && open) { e.preventDefault(); ddClose(true); return; }
+    if (e.target === ddControl && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && !open) { e.preventDefault(); ddOpen(); return; }
+    const i = ddOptions.indexOf(e.target);
+    if (i < 0) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); (ddOptions[i + 1] || e.target).focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); (ddOptions[i - 1] || e.target).focus(); }
+    else if (e.key === 'Home') { e.preventDefault(); ddOptions[0].focus(); }
+    else if (e.key === 'End') { e.preventDefault(); ddOptions[ddOptions.length - 1].focus(); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ddSelect(e.target, true); }
+    else if (e.key === 'Tab') { ddClose(false); }
+  });
+  document.addEventListener('click', e => { if (!dd.contains(e.target)) ddClose(false); });
+
+  /* Text Field: floating label and error state, per the Text Field recipe */
+  const form = document.getElementById('give');
+  const otherWrap = document.getElementById('other-wrap');
+  const otherField = document.getElementById('other-field');
+  const otherLabel = document.getElementById('other-label');
+  const otherInput = document.getElementById('other');
+  const otherSupport = document.getElementById('other-support');
+  const SUPPORT = 'Enter a whole-dollar amount of $1 or more.';
+  const tfSync = () => otherField.classList.toggle('ozma__textfield--floating', document.activeElement === otherInput || otherInput.value !== '');
+  const setError = (msg) => {
+    otherField.classList.toggle('ozma__textfield--error', !!msg);
+    otherLabel.className = msg ? 'ozma__textfield-label--error' : 'ozma__textfield-label';
+    otherSupport.className = msg ? 'ozma__textfield-support-content--error' : 'ozma__textfield-support-content';
+    otherInput.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    otherSupport.innerHTML = msg ? '<span class="ozma-icon ozma-icon-error" aria-hidden="true" style="--icon-color: currentColor; --icon-size: var(--ozma-font-size-150);"></span> ' : '';
+    otherSupport.append(document.createTextNode(msg || SUPPORT));
+  };
+  otherInput.addEventListener('focus', tfSync);
+  otherInput.addEventListener('blur', tfSync);
+
+  const summary = document.getElementById('summary');
+  const submitText = document.getElementById('submit-text');
+  const alertBox = document.getElementById('alert');
+  let lastValid = 100;
+  const checked = name => { const el = form.querySelector(`input[name="${name}"]:checked`); return el ? el.value : null; };
+  const money = n => '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const amount = () => {
+    const c = checked('amount');
     if (c !== 'other') return { ok: true, value: Number(c) };
-    var raw = otherInput.value.trim(), n = Number(raw);
+    const raw = otherInput.value.trim().replace(/^\$/, ''), n = Number(raw);
     if (raw === '') return { ok: false, message: 'Enter an amount.' };
     if (!isFinite(n) || n < 1) return { ok: false, message: 'Enter an amount of $1 or more.' };
-    return { ok: true, value: Math.round(n * 100) / 100 };
-  }
+    return { ok: true, value: Math.round(n) };
+  };
   function render() {
-    var isOther = checked('amount') === 'other';
+    const isOther = checked('amount') === 'other';
     otherWrap.hidden = !isOther;
-    var a = amount();
-    var showError = isOther && otherInput.value.trim() !== '' && !a.ok;
-    otherInput.setAttribute('aria-invalid', showError ? 'true' : 'false');
-    otherError.textContent = showError ? a.message : '';
+    const a = amount();
+    if (isOther && otherInput.value.trim() !== '' && !a.ok) setError(a.message); else setError('');
     if (a.ok) lastValid = a.value;
-    var monthly = checked('frequency') === 'monthly';
-    var v = format(lastValid);
-    summary.innerHTML = 'Your ' + (monthly ? 'monthly' : 'one-time') + ' gift of <strong>' + v +
-      (monthly ? ' a month' : '') + '</strong> goes to <strong>' + labName() + '</strong>.';
-    submit.textContent = 'Give ' + v + (monthly ? ' Monthly' : '');
+    const monthly = checked('frequency') === 'monthly';
+    const v = money(lastValid);
+    summary.replaceChildren('Your ' + (monthly ? 'monthly' : 'one-time') + ' gift of ',
+      Object.assign(document.createElement('strong'), { textContent: v + (monthly ? ' a month' : '') }),
+      ' goes to ', Object.assign(document.createElement('strong'), { textContent: ddValue.textContent }), '.');
+    submitText.textContent = 'Give ' + v + (monthly ? ' Monthly' : '');
     alertBox.hidden = true;
+    tfSync();
   }
   form.addEventListener('change', render);
   otherInput.addEventListener('input', render);
-  form.querySelectorAll('input[name="amount"]').forEach(function (r) {
-    r.addEventListener('change', function () { if (r.value === 'other') otherInput.focus(); });
-  });
-  form.addEventListener('submit', function (e) {
+  document.getElementById('amt-other').addEventListener('change', () => otherInput.focus());
+  form.addEventListener('submit', e => {
     e.preventDefault();
-    var a = amount();
-    if (!a.ok) {
-      otherInput.setAttribute('aria-invalid', 'true');
-      otherError.textContent = a.message;
-      otherInput.focus();
-      return;
-    }
-    alertBox.hidden = false; // Inline Alert: announced in place, focus does not move
+    const a = amount();
+    if (!a.ok) { setError(a.message); otherInput.focus(); return; }
+    alertBox.hidden = false; /* announced in place; focus does not move */
   });
-  document.querySelectorAll('a[data-lab]').forEach(function (a) {
-    a.addEventListener('click', function () {
-      labSelect.value = a.getAttribute('data-lab');
-      render();
-      setTimeout(function () { labSelect.focus({ preventScroll: true }); }, 0);
-    });
+  document.addEventListener('click', e => {
+    const link = e.target.closest('a[data-lab]');
+    if (!link) return;
+    const opt = ddOptions.find(o => o.dataset.value === link.dataset.lab);
+    if (opt) ddSelect(opt, false);
+    setTimeout(() => ddControl.focus({ preventScroll: true }), 0);
   });
-  alertBox.setAttribute('role', 'status');
   render();
-})();
+}
 </script>
 </body>
 </html>
