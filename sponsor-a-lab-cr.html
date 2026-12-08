@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sponsor a Lab</title>
+<meta name="description" content="Fund independent product testing by sponsoring one of our labs.">
+<!--
+  Built with cr-design.md (Advocacy and donation pages canvas).
+  The Ozma CSS and the licensed CR Averta font ship in an internal package that this
+  standalone draft cannot load, so the page uses the Ozma 4.2 foundation values directly.
+  Page-owned variables use the "sal-" prefix; each comment names the Ozma token it stands in for.
+-->
+<style>
+  :root {
+    color-scheme: light; /* Ozma defines no dark theme */
+    /* Color */
+    --sal-bg: #FFFFFF;            /* color-background-primary */
+    --sal-bg-2: #FAFAF7;          /* color-background-secondary */
+    --sal-bg-3: #F2F2ED;          /* color-background-tertiary */
+    --sal-text: #050500;          /* color-foreground-primary */
+    --sal-text-2: #666661;        /* color-foreground-secondary */
+    --sal-border: #D8D9D4;        /* color-border-subtle */
+    --sal-border-strong: #666661; /* strong border */
+    --sal-brand: #00803E;         /* color-background-brand. Ozma lists "#0803E" (invalid); #00803E assumed, confirm */
+    --sal-brand-muted: #DAEDE0;   /* brand muted background, green-100 */
+    --sal-error: #D3121B;         /* [Confirm: Ozma semantic error color token] */
+    /* Spacing: spacing.core.* (4px base) */
+    --sal-s-1: 4px; --sal-s-2: 8px; --sal-s-3: 12px; --sal-s-4: 16px; --sal-s-5: 20px;
+    --sal-s-6: 24px; --sal-s-8: 32px; --sal-s-10: 40px; --sal-s-12: 48px; --sal-s-16: 64px; --sal-s-24: 96px;
+    /* Shape: radius-* */
+    --sal-radius-xs: 4px;   /* radius-xsmall */
+    --sal-radius-sm: 8px;   /* radius-small */
+    --sal-radius-md: 16px;  /* radius-medium */
+    /* Grid: Ozma Large fixed preset */
+    --sal-gutter: 32px;
+    --sal-margin: 56px;
+    --sal-section: 96px;    /* spacing.core.1200 */
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--sal-bg); color: var(--sal-text);
+    font-family: "CR Averta", "Averta W01", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px; line-height: 1.5; font-weight: 400; /* sans.body-default */
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, p, ul, ol, fieldset, legend { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  fieldset { border: 0; min-width: 0; }
+  a { color: inherit; }
+
+  .sal-skip { position: absolute; left: var(--sal-s-4); top: -100px; background: var(--sal-text); color: #FFFFFF;
+    padding: var(--sal-s-3) var(--sal-s-4); border-radius: var(--sal-radius-xs); z-index: 10; }
+  .sal-skip:focus { top: var(--sal-s-4); }
+
+  .sal-wrap { max-width: calc(1328px + 2 * var(--sal-margin)); margin: 0 auto; padding: 0 var(--sal-margin); } /* container-max-width.narrow */
+  .sal-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--sal-gutter); }
+  .sal-grid > * { min-width: 0; }
+
+  /* Logo placeholders: no approved logo file is available to this draft */
+  .sal-logo-slot {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 40px; padding: 0 var(--sal-s-3);           /* Primary Logo minimum 40px */
+    border: 1px dashed var(--sal-border-strong); border-radius: var(--sal-radius-xs);
+    font-size: 12px; line-height: 1.4; color: var(--sal-text-2); white-space: nowrap;
+  }
+  .sal-logo-slot.is-mono { height: 24px; font-size: 12px; } /* monogram minimum 24px */
+
+  /* Header: built from tokens, since Ozma has no header component */
+  .sal-header { border-bottom: 1px solid var(--sal-border); }
+  .sal-header .sal-wrap { height: 64px; display: flex; align-items: center; gap: var(--sal-s-8); }
+  .sal-nav { display: flex; gap: var(--sal-s-6); flex: 1; margin-left: var(--sal-s-4); }
+  .sal-nav a { display: inline-flex; align-items: center; min-height: 44px;
+    font-size: 16px; line-height: 1.4; color: var(--sal-text); text-decoration: none; } /* sans.body-compact */
+  .sal-nav a:hover { text-decoration: underline; }
+
+  /* Buttons: stand-ins for the Ozma Button (Brand tone, medium size). Radius and height to confirm. */
+  .sal-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 var(--sal-s-5);
+    border-radius: var(--sal-radius-sm); /* [Confirm: Ozma Button radius] */
+    font: inherit; font-size: 16px; font-weight: 600; line-height: 1.2;
+    text-decoration: none; white-space: nowrap; cursor: pointer; border: 2px solid transparent;
+  }
+  .sal-btn-primary { background: var(--sal-brand); color: #FFFFFF; }
+  .sal-btn-primary:hover { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.16); } /* state hover overlay */
+  .sal-btn-secondary { background: transparent; color: var(--sal-brand); border-color: var(--sal-brand); }
+  .sal-btn-secondary:hover { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.08); }
+  .sal-btn-block { width: 100%; }
+
+  .sal-link { color: var(--sal-brand); font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+    display: inline-flex; align-items: center; min-height: 44px; }
+
+  /* Type styles */
+  .sal-eyebrow { font-size: 14px; line-height: 1.4; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--sal-text-2); } /* sans.eyebrow */
+  .sal-display { font-size: 64px; line-height: 1.1; font-weight: 700; letter-spacing: -0.5px; text-wrap: balance; } /* sans.display-lg */
+  .sal-heading-xl { font-size: 56px; line-height: 1.1; font-weight: 600; letter-spacing: -0.5px; text-wrap: balance; } /* sans.heading-xl */
+  .sal-heading-sm { font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -0.2px; } /* sans.heading-xs/sm */
+  .sal-subheading { font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -0.2px; } /* sans.subheading-md */
+  .sal-lead { font-size: 20px; line-height: 1.4; color: var(--sal-text-2); } /* sans.lead-text-md */
+  .sal-small { font-size: 14px; line-height: 1.4; } /* sans.body-sm */
+
+  /* Opening: the featured lab and the gift form */
+  .sal-opening { padding: var(--sal-s-16) 0 var(--sal-section); }
+  .sal-opening .sal-grid { align-items: start; }
+  .sal-claim { grid-column: 1 / span 7; grid-row: 1; }
+  .sal-tests { grid-column: 1 / span 7; grid-row: 2; margin-top: var(--sal-s-12); }
+  .sal-give-col { grid-column: 8 / span 5; grid-row: 1 / span 2; align-self: stretch; }
+  .sal-claim .sal-eyebrow { margin-bottom: var(--sal-s-4); }
+  .sal-claim .sal-lead { margin-top: var(--sal-s-6); max-width: 34em; }
+  .sal-jump { display: none; }
+
+  /* Evidence placeholder: the canvas requires one sourced proof in the first viewport */
+  .sal-evidence {
+    margin-top: var(--sal-s-8); padding: var(--sal-s-4) var(--sal-s-5);
+    border: 1px dashed var(--sal-border-strong); border-radius: var(--sal-radius-sm);
+    max-width: 34em; color: var(--sal-text-2);
+  }
+  .sal-evidence strong { color: var(--sal-text); font-weight: 600; }
+
+  .sal-tests h2 { padding-bottom: var(--sal-s-3); border-bottom: 1px solid var(--sal-border); }
+  .sal-tests li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--sal-gutter);
+    padding: var(--sal-s-4) 0; border-bottom: 1px solid var(--sal-border); }
+  .sal-tests .sal-test-name { font-weight: 600; }
+  .sal-tests .sal-test-detail { color: var(--sal-text-2); }
+
+  /* Gift form: Ozma Dropdown, Radio Button, Text Field, Button, and Inline Alert stand-ins */
+  .sal-give {
+    position: sticky; top: var(--sal-s-6);
+    background: var(--sal-bg-2); border: 1px solid var(--sal-border); border-radius: var(--sal-radius-md);
+    padding: var(--sal-s-8);
+  }
+  .sal-give > * + * { margin-top: var(--sal-s-6); }
+  .sal-give-intro { margin-top: var(--sal-s-2) !important; color: var(--sal-text-2); }
+  .sal-label, .sal-give legend { display: block; font-size: 16px; line-height: 1.4; font-weight: 600; margin-bottom: var(--sal-s-2); }
+  .sal-select, .sal-input {
+    width: 100%; min-height: 48px; font: inherit; font-size: 16px; color: var(--sal-text);
+    background: var(--sal-bg); border: 1px solid var(--sal-border-strong); border-radius: var(--sal-radius-xs);
+    padding: 0 var(--sal-s-3);
+  }
+  .sal-radios { display: grid; gap: 0 var(--sal-s-4); }
+  .sal-radios.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sal-radios.is-amounts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sal-radio { display: flex; align-items: center; gap: var(--sal-s-3); min-height: 44px; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .sal-radio input { width: 20px; height: 20px; margin: 0; accent-color: var(--sal-brand); flex: none; }
+  .sal-other { margin-top: var(--sal-s-3); }
+  .sal-other[hidden] { display: none; }
+  .sal-support { margin-top: var(--sal-s-2); font-size: 14px; line-height: 1.4; color: var(--sal-text-2); }
+  .sal-input[aria-invalid="true"] { border: 2px solid var(--sal-error); }
+  .sal-error-msg { margin-top: var(--sal-s-2); font-size: 14px; line-height: 1.4; color: var(--sal-error); font-weight: 600; }
+  .sal-error-msg:empty { display: none; }
+
+  .sal-summary { padding-top: var(--sal-s-6); border-top: 1px solid var(--sal-border); }
+  .sal-summary-line strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sal-summary .sal-btn { margin-top: var(--sal-s-4); }
+  .sal-disclosure { margin-top: var(--sal-s-3); font-size: 14px; line-height: 1.4; color: var(--sal-text-2); }
+
+  .sal-alert { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--sal-s-3);
+    margin-top: var(--sal-s-4); padding: var(--sal-s-4); border-radius: var(--sal-radius-sm);
+    background: var(--sal-bg); border: 1px solid var(--sal-border-strong); }
+  .sal-alert[hidden] { display: none; }
+  .sal-alert svg { width: 24px; height: 24px; }
+  .sal-alert-title { font-weight: 600; }
+  .sal-alert-body { margin-top: var(--sal-s-1); font-size: 14px; line-height: 1.4; color: var(--sal-text-2); }
+
+  /* Sections */
+  .sal-section { padding: var(--sal-section) 0; border-top: 1px solid var(--sal-border); }
+  .sal-section-head { grid-column: 1 / span 7; margin-bottom: var(--sal-s-12); }
+  .sal-section-head .sal-lead { margin-top: var(--sal-s-4); max-width: 34em; }
+
+  /* Other labs: ruled grid, no cards */
+  .sal-labs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--sal-border); }
+  .sal-lab { display: flex; flex-direction: column; padding: var(--sal-s-6) var(--sal-gutter) 0 0; min-width: 0; }
+  .sal-lab + .sal-lab { border-left: 1px solid var(--sal-border); padding-left: var(--sal-gutter); }
+  .sal-lab p { margin-top: var(--sal-s-3); color: var(--sal-text-2); }
+  .sal-lab ul { margin-top: var(--sal-s-4); }
+  .sal-lab li { font-size: 14px; line-height: 1.4; padding: var(--sal-s-1) 0; }
+  .sal-lab .sal-lab-action { margin-top: auto; padding-top: var(--sal-s-4); }
+
+  /* How a gift is used */
+  .sal-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--sal-gutter); }
+  .sal-step { padding-top: var(--sal-s-6); border-top: 2px solid var(--sal-text); min-width: 0; }
+  .sal-step + .sal-step { border-top-color: var(--sal-border); }
+  .sal-step p { margin-top: var(--sal-s-3); color: var(--sal-text-2); max-width: 30em; }
+
+  /* Closing */
+  .sal-closing .sal-grid { align-items: end; row-gap: var(--sal-s-8); }
+  .sal-closing .sal-section-head { margin-bottom: 0; }
+  .sal-closing-actions { grid-column: 8 / span 5; display: flex; gap: var(--sal-s-3); flex-wrap: wrap; justify-content: flex-end; }
+
+  .sal-footer { border-top: 1px solid var(--sal-border); padding: var(--sal-s-8) 0 var(--sal-s-12); }
+  .sal-footer .sal-wrap { display: flex; justify-content: space-between; align-items: center; gap: var(--sal-s-6); flex-wrap: wrap;
+    font-size: 14px; line-height: 1.4; color: var(--sal-text-2); }
+
+  .sal-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  /* Medium preset: 8 columns, 40px margins, 24px gutters */
+  @media (max-width: 1199px) {
+    :root { --sal-gutter: 24px; --sal-margin: 40px; }
+    .sal-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    .sal-claim, .sal-tests, .sal-give-col, .sal-section-head, .sal-closing-actions { grid-column: 1 / -1; grid-row: auto; }
+    .sal-give-col { margin-top: var(--sal-s-10); }
+    .sal-tests { margin-top: var(--sal-s-12); }
+    .sal-give { position: static; }
+    .sal-jump { display: inline-flex; margin-top: var(--sal-s-6); }
+    .sal-closing-actions { justify-content: flex-start; }
+    .sal-labs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sal-lab { padding-bottom: var(--sal-s-8); }
+    .sal-lab:nth-child(odd) { border-left: 0; padding-left: 0; }
+    .sal-lab:nth-child(n+3) { border-top: 1px solid var(--sal-border); }
+  }
+  /* Small preset: 4 columns, 24px margins, 24px gutters; Mobile type mode */
+  @media (max-width: 767px) {
+    :root { --sal-margin: 24px; --sal-section: 64px; }
+    .sal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .sal-nav { display: none; }
+    .sal-header .sal-wrap { justify-content: space-between; }
+    .sal-opening { padding-top: var(--sal-s-10); }
+    .sal-display { font-size: 48px; }      /* sans.mobile.display-lg */
+    .sal-heading-xl { font-size: 40px; }   /* sans.mobile.heading-xl */
+    .sal-heading-sm { font-size: 24px; }
+    .sal-lead { font-size: 18px; }         /* sans.mobile.lead-text-md */
+    .sal-tests li { grid-template-columns: minmax(0, 1fr); row-gap: var(--sal-s-1); }
+    .sal-give { padding: var(--sal-s-6); }
+    .sal-labs { grid-template-columns: minmax(0, 1fr); }
+    .sal-lab, .sal-lab + .sal-lab { border-left: 0; padding: var(--sal-s-6) 0 var(--sal-s-8); }
+    .sal-lab + .sal-lab { border-top: 1px solid var(--sal-border); }
+    .sal-steps { grid-template-columns: minmax(0, 1fr); row-gap: var(--sal-s-8); }
+    .sal-closing-actions .sal-btn, .sal-jump { width: 100%; }
+    .sal-opening { padding-top: var(--sal-s-8); }
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<a class="sal-skip" href="#main">Skip to Content</a>
+
+<header class="sal-header">
+  <div class="sal-wrap">
+    <span class="sal-logo-slot" role="img" aria-label="Consumer Reports logo placeholder">CR Primary Logo</span>
+    <nav class="sal-nav" aria-label="Main">
+      <a href="#featured">Auto Test Center</a>
+      <a href="#labs">Our Labs</a>
+      <a href="#how">How Gifts Are Used</a>
+    </nav>
+    <a class="sal-btn sal-btn-secondary" href="#give">Donate</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="sal-opening" id="featured" aria-labelledby="featured-title">
+    <div class="sal-wrap sal-grid">
+      <div class="sal-claim">
+        <p class="sal-eyebrow">Featured Lab</p>
+        <h1 class="sal-display" id="featured-title">Sponsor the Auto Test Center</h1>
+        <p class="sal-lead">We buy every car we test, just like you would, then drive it on our test track and on public roads. Your gift pays for that testing, so you can choose your next car with confidence.</p>
+        <a class="sal-btn sal-btn-primary sal-jump" href="#give">Make a Gift</a>
+        <div class="sal-evidence">
+          <p><strong>Add one sourced result here.</strong> One finding from the Auto Test Center, with its source and date, supplied by the Fundraising team.</p>
+        </div>
+      </div>
+
+      <div class="sal-give-col">
+        <form class="sal-give" id="give" novalidate aria-labelledby="give-title">
+          <div>
+            <h2 class="sal-heading-sm" id="give-title">Please Make a Gift</h2>
+            <p class="sal-give-intro">Your gift stays with the lab you choose.</p>
+          </div>
+
+          <div>
+            <label class="sal-label" for="lab">Lab</label>
+            <select class="sal-select" id="lab" name="lab">
+              <option value="auto" selected>Auto Test Center</option>
+              <option value="food">Food Safety</option>
+              <option value="baby">Baby Products</option>
+              <option value="digital">Digital Security</option>
+              <option value="electronics">Electronics</option>
+            </select>
+          </div>
+
+          <fieldset>
+            <legend>How Often</legend>
+            <div class="sal-radios is-2">
+              <label class="sal-radio"><input type="radio" name="frequency" value="once" checked> One Time</label>
+              <label class="sal-radio"><input type="radio" name="frequency" value="monthly"> Monthly</label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Amount</legend>
+            <div class="sal-radios is-amounts">
+              <label class="sal-radio"><input type="radio" name="amount" value="25"> $25</label>
+              <label class="sal-radio"><input type="radio" name="amount" value="50"> $50</label>
+              <label class="sal-radio"><input type="radio" name="amount" value="100" checked> $100</label>
+              <label class="sal-radio"><input type="radio" name="amount" value="250"> $250</label>
+              <label class="sal-radio"><input type="radio" name="amount" value="other"> Other</label>
+            </div>
+            <div class="sal-other" id="other-wrap" hidden>
+              <label class="sal-label" for="other">Other Amount in Dollars</label>
+              <input class="sal-input" id="other" name="other" type="number" inputmode="decimal" min="1" step="1" aria-describedby="other-support other-error">
+              <p class="sal-support" id="other-support">Enter a whole-dollar amount of $1 or more.</p>
+              <p class="sal-error-msg" id="other-error" aria-live="polite"></p>
+            </div>
+          </fieldset>
+
+          <div class="sal-summary">
+            <p class="sal-summary-line" id="summary" aria-live="polite">Your one-time gift of <strong>$100</strong> goes to the <strong>Auto Test Center</strong>.</p>
+            <button class="sal-btn sal-btn-primary sal-btn-block" type="submit" id="submit">Give $100</button>
+            <p class="sal-disclosure">[Tax-deductibility, recurring-billing, and privacy text supplied by the Fundraising team goes here.]</p>
+            <div class="sal-alert" id="alert" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <div>
+                <p class="sal-alert-title">Checkout Is Not Connected</p>
+                <p class="sal-alert-body">This is a draft page. In production, this step opens secure checkout for your gift.</p>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="sal-tests">
+        <h2 class="sal-subheading">What the Auto Test Center Tests</h2>
+        <ul>
+          <li><span class="sal-test-name">Braking and Emergency Handling</span><span class="sal-test-detail">How far a car takes to stop on wet and dry pavement, and how it holds a sudden lane change.</span></li>
+          <li><span class="sal-test-name">Crash-Avoidance Systems</span><span class="sal-test-detail">How well automatic braking, lane keeping, and blind-spot warnings do their job.</span></li>
+          <li><span class="sal-test-name">Fuel Economy and EV Range</span><span class="sal-test-detail">Real-world miles per gallon and miles per charge, measured on a set route.</span></li>
+          <li><span class="sal-test-name">Comfort and Controls</span><span class="sal-test-detail">Ride quality, cabin noise, seat comfort, and how easy the controls are to use.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sal-section" id="labs" aria-labelledby="labs-title">
+    <div class="sal-wrap">
+      <div class="sal-grid">
+        <div class="sal-section-head">
+          <h2 class="sal-heading-xl" id="labs-title">You Can Also Sponsor These Labs</h2>
+          <p class="sal-lead">Each lab runs its own tests on its own budget, so your gift goes exactly where you choose.</p>
+        </div>
+      </div>
+      <ul class="sal-labs">
+        <li class="sal-lab">
+          <h3 class="sal-subheading">Food Safety</h3>
+          <p>Tests groceries and packaged foods for contaminants you can’t see or taste.</p>
+          <ul>
+            <li>Heavy metals in baby food and spices</li>
+            <li>Bacteria in meat and poultry</li>
+            <li>Pesticide residue on produce</li>
+          </ul>
+          <div class="sal-lab-action"><a class="sal-link" href="#give" data-lab="food">Sponsor Food Safety</a></div>
+        </li>
+        <li class="sal-lab">
+          <h3 class="sal-subheading">Baby Products</h3>
+          <p>Tests the gear babies sleep in, ride in, and sit in against known injury risks.</p>
+          <ul>
+            <li>Car seat crash performance</li>
+            <li>Crib and bassinet safety</li>
+            <li>Stroller and high chair stability</li>
+          </ul>
+          <div class="sal-lab-action"><a class="sal-link" href="#give" data-lab="baby">Sponsor Baby Products</a></div>
+        </li>
+        <li class="sal-lab">
+          <h3 class="sal-subheading">Digital Security</h3>
+          <p>Checks how apps, smart devices, and online services protect your data and accounts.</p>
+          <ul>
+            <li>Data collection and sharing</li>
+            <li>Account and password protection</li>
+            <li>Smart home device security</li>
+          </ul>
+          <div class="sal-lab-action"><a class="sal-link" href="#give" data-lab="digital">Sponsor Digital Security</a></div>
+        </li>
+        <li class="sal-lab">
+          <h3 class="sal-subheading">Electronics</h3>
+          <p>Tests the devices you use every day for performance and how long they last.</p>
+          <ul>
+            <li>TV picture and sound quality</li>
+            <li>Phone and laptop battery life</li>
+            <li>Headphone sound and comfort</li>
+          </ul>
+          <div class="sal-lab-action"><a class="sal-link" href="#give" data-lab="electronics">Sponsor Electronics</a></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sal-section" id="how" aria-labelledby="how-title">
+    <div class="sal-wrap">
+      <div class="sal-grid">
+        <div class="sal-section-head">
+          <h2 class="sal-heading-xl" id="how-title">Your Gift Pays for the Whole Test</h2>
+          <p class="sal-lead">Donors fund each step, from buying the product to sharing what we find.</p>
+        </div>
+      </div>
+      <ol class="sal-steps">
+        <li class="sal-step">
+          <h3 class="sal-subheading">We Buy the Product</h3>
+          <p>We buy what we test at retail, so we test the same item you’d bring home.</p>
+        </li>
+        <li class="sal-step">
+          <h3 class="sal-subheading">Our Engineers Test It</h3>
+          <p>Each lab runs the same tests on every product in a category, so results compare fairly.</p>
+        </li>
+        <li class="sal-step">
+          <h3 class="sal-subheading">We Share the Results</h3>
+          <p>We publish what we find, so you can shop with confidence.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sal-section sal-closing" aria-labelledby="closing-title">
+    <div class="sal-wrap sal-grid">
+      <div class="sal-section-head">
+        <h2 class="sal-heading-xl" id="closing-title">Choose a Lab and Fund Its Next Test</h2>
+      </div>
+      <div class="sal-closing-actions">
+        <a class="sal-btn sal-btn-primary" href="#give" data-lab="auto">Make a Gift</a>
+        <a class="sal-btn sal-btn-secondary" href="#labs">Compare Labs</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="sal-footer">
+  <div class="sal-wrap">
+    <span class="sal-logo-slot is-mono" role="img" aria-label="Consumer Reports monogram placeholder">CR Monogram</span>
+    <span>Draft built with cr-design.md. Lab details, evidence, and disclosures are placeholders for review.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var form = document.getElementById('give');
+  var labSelect = document.getElementById('lab');
+  var otherWrap = document.getElementById('other-wrap');
+  var otherInput = document.getElementById('other');
+  var otherError = document.getElementById('other-error');
+  var summary = document.getElementById('summary');
+  var submit = document.getElementById('submit');
+  var alertBox = document.getElementById('alert');
+  var lastValid = 100;
+
+  function checked(name) { var el = form.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : null; }
+  function labName() { return labSelect.options[labSelect.selectedIndex].text; }
+  function format(n) { return '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function amount() {
+    var c = checked('amount');
+    if (c !== 'other') return { ok: true, value: Number(c) };
+    var raw = otherInput.value.trim(), n = Number(raw);
+    if (raw === '') return { ok: false, message: 'Enter an amount.' };
+    if (!isFinite(n) || n < 1) return { ok: false, message: 'Enter an amount of $1 or more.' };
+    return { ok: true, value: Math.round(n * 100) / 100 };
+  }
+  function render() {
+    var isOther = checked('amount') === 'other';
+    otherWrap.hidden = !isOther;
+    var a = amount();
+    var showError = isOther && otherInput.value.trim() !== '' && !a.ok;
+    otherInput.setAttribute('aria-invalid', showError ? 'true' : 'false');
+    otherError.textContent = showError ? a.message : '';
+    if (a.ok) lastValid = a.value;
+    var monthly = checked('frequency') === 'monthly';
+    var v = format(lastValid);
+    summary.innerHTML = 'Your ' + (monthly ? 'monthly' : 'one-time') + ' gift of <strong>' + v +
+      (monthly ? ' a month' : '') + '</strong> goes to <strong>' + labName() + '</strong>.';
+    submit.textContent = 'Give ' + v + (monthly ? ' Monthly' : '');
+    alertBox.hidden = true;
+  }
+  form.addEventListener('change', render);
+  otherInput.addEventListener('input', render);
+  form.querySelectorAll('input[name="amount"]').forEach(function (r) {
+    r.addEventListener('change', function () { if (r.value === 'other') otherInput.focus(); });
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var a = amount();
+    if (!a.ok) {
+      otherInput.setAttribute('aria-invalid', 'true');
+      otherError.textContent = a.message;
+      otherInput.focus();
+      return;
+    }
+    alertBox.hidden = false; // Inline Alert: announced in place, focus does not move
+  });
+  document.querySelectorAll('a[data-lab]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      labSelect.value = a.getAttribute('data-lab');
+      render();
+      setTimeout(function () { labSelect.focus({ preventScroll: true }); }, 0);
+    });
+  });
+  alertBox.setAttribute('role', 'status');
+  render();
+})();
+</script>
+</body>
+</html>
