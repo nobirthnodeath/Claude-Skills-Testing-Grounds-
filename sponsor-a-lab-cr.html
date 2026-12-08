@@ -24,7 +24,9 @@
     --sal-border-strong: #666661; /* strong border */
     --sal-brand: #00803E;         /* color-background-brand. Ozma's token page mistypes it as "#0803E"; its Button images use #00803E */
     --sal-brand-muted: #DAEDE0;   /* brand muted background, green-100 */
-    --sal-error: #D3121B;         /* [Confirm: Ozma semantic error color token] */
+    --sal-error: #AE0D00;         /* form error red, sampled from Ozma's Text Field and Inline Alert images. [Confirm: token name] */
+    --sal-hover: #E6E6E3;         /* neutral hover fill, sampled from Ozma's field and button images */
+    --sal-focus: #00803E;         /* Ozma focus ring: 2px brand green, offset about 2px */
     /* Spacing: spacing.core.* (4px base) */
     --sal-s-1: 4px; --sal-s-2: 8px; --sal-s-3: 12px; --sal-s-4: 16px; --sal-s-5: 20px;
     --sal-s-6: 24px; --sal-s-8: 32px; --sal-s-10: 40px; --sal-s-12: 48px; --sal-s-16: 64px; --sal-s-24: 96px;
@@ -91,7 +93,13 @@
   .sal-btn-secondary:hover { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.08); }
   .sal-btn-block { width: 100%; }
 
-  .sal-link { color: var(--sal-brand); font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+  /* Focus: Ozma's images show a 2px brand-green ring offset about 2px that follows the control's shape */
+  a:focus-visible, button:focus-visible, .sal-radio input:focus-visible { outline: 2px solid var(--sal-focus); outline-offset: 2px; }
+  .sal-link:focus-visible, .sal-nav a:focus-visible { border-radius: var(--sal-radius-xs); }
+
+  .sal-link:hover { text-decoration: none; }
+  /* Ozma Text Link, Strong tone (the default): primary text, Regular weight, underlined. Hover drops the underline. */
+  .sal-link { color: var(--sal-text); font-weight: 400; text-decoration: underline; text-underline-offset: 3px;
     display: inline-flex; align-items: center; min-height: 44px; }
 
   /* Type styles */
@@ -136,21 +144,37 @@
   .sal-give > * + * { margin-top: var(--sal-s-6); }
   .sal-give-intro { margin-top: var(--sal-s-2) !important; color: var(--sal-text-2); }
   .sal-label, .sal-give legend { display: block; font-size: 16px; line-height: 1.4; font-weight: 600; margin-bottom: var(--sal-s-2); }
+  /* Ozma Text Field and Dropdown: outlined box, 4px corners, label floating in a notch of the top border */
+  .sal-field { position: relative; margin-top: var(--sal-s-2); }
+  .sal-field > .sal-label { position: absolute; top: -9px; left: var(--sal-s-3); margin: 0; padding: 0 var(--sal-s-1);
+    font-size: 12px; line-height: 16px; font-weight: 400; color: var(--sal-text-2);
+    background: linear-gradient(var(--sal-bg-2) 50%, var(--sal-bg) 50%); z-index: 1; }
   .sal-select, .sal-input {
-    width: 100%; min-height: 48px; font: inherit; font-size: 16px; color: var(--sal-text);
+    width: 100%; min-height: 56px; font: inherit; font-size: 16px; color: var(--sal-text);
     background: var(--sal-bg); border: 1px solid var(--sal-border-strong); border-radius: var(--sal-radius-xs);
-    padding: 0 var(--sal-s-3);
+    padding: 0 var(--sal-s-4);
   }
+  .sal-select:hover, .sal-input:hover { background: var(--sal-hover); }
+  .sal-select:focus-visible, .sal-input:focus-visible { outline: none; border: 2px solid var(--sal-focus); padding: 0 calc(var(--sal-s-4) - 1px); }
+  .sal-field:focus-within > .sal-label { color: var(--sal-focus); }
   .sal-radios { display: grid; gap: 0 var(--sal-s-4); }
   .sal-radios.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sal-radios.is-amounts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .sal-radio { display: flex; align-items: center; gap: var(--sal-s-3); min-height: 44px; cursor: pointer; font-variant-numeric: tabular-nums; }
-  .sal-radio input { width: 20px; height: 20px; margin: 0; accent-color: var(--sal-brand); flex: none; }
+  /* Ozma Radio Button: selected is a thick brand-green ring around a white center */
+  .sal-radio input { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; margin: 0; flex: none;
+    border: 2px solid var(--sal-border-strong); border-radius: 50%; background: var(--sal-bg); }
+  .sal-radio input:checked { border: 6px solid var(--sal-brand); }
+  .sal-radio:hover input:not(:checked) { background: var(--sal-hover); }
   .sal-other { margin-top: var(--sal-s-3); }
   .sal-other[hidden] { display: none; }
   .sal-support { margin-top: var(--sal-s-2); font-size: 14px; line-height: 1.4; color: var(--sal-text-2); }
-  .sal-input[aria-invalid="true"] { border: 2px solid var(--sal-error); }
-  .sal-error-msg { margin-top: var(--sal-s-2); font-size: 14px; line-height: 1.4; color: var(--sal-error); font-weight: 600; }
+  .sal-input[aria-invalid="true"] { border: 2px solid var(--sal-error); padding: 0 calc(var(--sal-s-4) - 1px); }
+  .sal-field:has([aria-invalid="true"]) > .sal-label { color: var(--sal-error); }
+  /* Error text sits directly below the field and starts with a circled alert icon */
+  .sal-error-msg { margin-top: var(--sal-s-2); font-size: 14px; line-height: 1.4; color: var(--sal-error); display: flex; gap: var(--sal-s-2); align-items: flex-start; }
+  .sal-error-msg::before { content: "!"; flex: none; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-top: 1px;
+    border: 1.5px solid currentColor; border-radius: 50%; font-size: 11px; font-weight: 700; line-height: 1; }
   .sal-error-msg:empty { display: none; }
 
   .sal-summary { padding-top: var(--sal-s-6); border-top: 1px solid var(--sal-border); }
@@ -164,7 +188,8 @@
   .sal-alert[hidden] { display: none; }
   .sal-alert svg { width: 24px; height: 24px; }
   .sal-alert-title { font-weight: 600; }
-  .sal-alert-body { margin-top: var(--sal-s-1); font-size: 14px; line-height: 1.4; color: var(--sal-text-2); }
+  .sal-alert svg { color: var(--sal-text-2); } /* Information variant: gray border and icon, black headline and body */
+  .sal-alert-body { margin-top: var(--sal-s-1); font-size: 14px; line-height: 1.4; color: var(--sal-text); }
 
   /* Sections */
   .sal-section { padding: var(--sal-section) 0; border-top: 1px solid var(--sal-border); }
@@ -272,6 +297,7 @@
           </div>
 
           <div>
+            <div class="sal-field">
             <label class="sal-label" for="lab">Lab</label>
             <select class="sal-select" id="lab" name="lab">
               <option value="auto" selected>Auto Test Center</option>
@@ -280,6 +306,7 @@
               <option value="digital">Digital Security</option>
               <option value="electronics">Electronics</option>
             </select>
+            </div>
           </div>
 
           <fieldset>
@@ -300,8 +327,10 @@
               <label class="sal-radio"><input type="radio" name="amount" value="other"> Other</label>
             </div>
             <div class="sal-other" id="other-wrap" hidden>
+              <div class="sal-field">
               <label class="sal-label" for="other">Other Amount in Dollars</label>
               <input class="sal-input" id="other" name="other" type="number" inputmode="decimal" min="1" step="1" aria-describedby="other-support other-error">
+              </div>
               <p class="sal-support" id="other-support">Enter a whole-dollar amount of $1 or more.</p>
               <p class="sal-error-msg" id="other-error" aria-live="polite"></p>
             </div>
