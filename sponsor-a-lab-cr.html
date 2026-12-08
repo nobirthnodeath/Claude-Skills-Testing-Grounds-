@@ -22,7 +22,7 @@
     --sal-text-2: #666661;        /* color-foreground-secondary */
     --sal-border: #D8D9D4;        /* color-border-subtle */
     --sal-border-strong: #666661; /* strong border */
-    --sal-brand: #00803E;         /* color-background-brand. Ozma lists "#0803E" (invalid); #00803E assumed, confirm */
+    --sal-brand: #00803E;         /* color-background-brand. Ozma's token page mistypes it as "#0803E"; its Button images use #00803E */
     --sal-brand-muted: #DAEDE0;   /* brand muted background, green-100 */
     --sal-error: #D3121B;         /* [Confirm: Ozma semantic error color token] */
     /* Spacing: spacing.core.* (4px base) */
@@ -32,6 +32,7 @@
     --sal-radius-xs: 4px;   /* radius-xsmall */
     --sal-radius-sm: 8px;   /* radius-small */
     --sal-radius-md: 16px;  /* radius-medium */
+    --sal-radius-full: 56px; /* radius-full: pill, as Ozma's Button images show */
     /* Grid: Ozma Large fixed preset */
     --sal-gutter: 32px;
     --sal-margin: 56px;
@@ -80,13 +81,13 @@
   .sal-btn {
     display: inline-flex; align-items: center; justify-content: center;
     min-height: 44px; padding: 0 var(--sal-s-5);
-    border-radius: var(--sal-radius-sm); /* [Confirm: Ozma Button radius] */
+    border-radius: var(--sal-radius-full); /* Ozma Button is pill-shaped */
     font: inherit; font-size: 16px; font-weight: 600; line-height: 1.2;
     text-decoration: none; white-space: nowrap; cursor: pointer; border: 2px solid transparent;
   }
   .sal-btn-primary { background: var(--sal-brand); color: #FFFFFF; }
-  .sal-btn-primary:hover { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.16); } /* state hover overlay */
-  .sal-btn-secondary { background: transparent; color: var(--sal-brand); border-color: var(--sal-brand); }
+  .sal-btn-primary:hover { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.16); } /* state hover overlay; Ozma's image shows a darker green */
+  .sal-btn-secondary { background: transparent; color: var(--sal-brand); border: 1px solid var(--sal-brand); } /* 1px outline, per Ozma's Button images */
   .sal-btn-secondary:hover { box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.08); }
   .sal-btn-block { width: 100%; }
 
